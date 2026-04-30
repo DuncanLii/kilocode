@@ -1,10 +1,10 @@
-// kilocode_change - new file
+// huimacode_change - new file
 import { Effect, Schema } from "effect"
 import * as Tool from "./tool"
 import { Instance } from "../project/instance"
 import { Locale } from "../util"
-import { Filesystem } from "../util" // kilocode_change
-import { WorktreeFamily } from "../kilocode/worktree-family" // kilocode_change
+import { Filesystem } from "../util" // huimacode_change
+import { WorktreeFamily } from "../huimacode/worktree-family" // huimacode_change
 import DESCRIPTION from "./recall.txt"
 
 const Parameters = Schema.Struct({
@@ -23,7 +23,7 @@ const Parameters = Schema.Struct({
 })
 
 export const RecallTool = Tool.define(
-  "kilo_local_recall",
+  "huima_local_recall",
   Effect.gen(function* () {
     return {
       description: DESCRIPTION,
@@ -55,8 +55,8 @@ async function search(params: { query?: string; limit?: number }, ctx: Tool.Cont
   })
 
   const limit = Math.min(params.limit ?? 20, 50)
-  const dirs = await WorktreeFamily.list() // kilocode_change
-  const { Session } = await import("../session/index") // kilocode_change
+  const dirs = await WorktreeFamily.list() // huimacode_change
+  const { Session } = await import("../session/index") // huimacode_change
 
   const results: Array<{
     id: string
@@ -66,8 +66,8 @@ async function search(params: { query?: string; limit?: number }, ctx: Tool.Cont
   }> = []
 
   for (const session of Session.listGlobal({
-    projectID: Instance.project.id, // kilocode_change
-    directories: dirs, // kilocode_change
+    projectID: Instance.project.id, // huimacode_change
+    directories: dirs, // huimacode_change
     search: params.query,
     roots: true,
     limit,
@@ -102,20 +102,20 @@ async function read(params: { sessionID?: string }, ctx: Tool.Context) {
     throw new Error("The 'sessionID' parameter is required when mode is 'read'")
   }
 
-  const { Session } = await import("../session/index") // kilocode_change
-  const { SessionID } = await import("../session/schema") // kilocode_change
+  const { Session } = await import("../session/index") // huimacode_change
+  const { SessionID } = await import("../session/schema") // huimacode_change
   const session = await Session.get(SessionID.make(params.sessionID)).catch(() => {
     throw new Error(`Session "${params.sessionID}" not found. Use search mode first to find valid session IDs.`)
   })
-  const dirs = await WorktreeFamily.list() // kilocode_change
-  // kilocode_change start
+  const dirs = await WorktreeFamily.list() // huimacode_change
+  // huimacode_change start
   const dir = Filesystem.resolve(session.directory)
   if (!dirs.some((root) => Filesystem.contains(root, dir))) {
     throw new Error(
       `Session "${params.sessionID}" belongs to a different workspace and cannot be read from this directory.`,
     )
   }
-  // kilocode_change end
+  // huimacode_change end
 
   const cross = session.projectID !== Instance.project.id
   if (cross) {

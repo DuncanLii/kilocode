@@ -19,7 +19,7 @@ import { makeRuntime } from "@/effect/runtime"
 import { Filesystem, Log } from "@/util"
 import { ConfigVariable } from "@/config/variable"
 import { Npm } from "@/npm"
-import { KilocodeDefaultPlugins } from "@/kilocode/config/default-plugins" // kilocode_change
+import { HuimacodeDefaultPlugins } from "@/huimacode/config/default-plugins" // huimacode_change
 
 const log = Log.create({ service: "tui.config" })
 
@@ -92,11 +92,11 @@ async function mergeFile(acc: Acc, file: string, ctx: { directory: string }) {
 
 const loadState = Effect.fn("TuiConfig.loadState")(function* (ctx: { directory: string }) {
   // Every config dir we may read from: global config dir, any `.opencode`
-  // folders between cwd and home, and KILO_CONFIG_DIR.
+  // folders between cwd and home, and HUIMA_CONFIG_DIR.
   const directories = yield* ConfigPaths.directories(ctx.directory)
   yield* Effect.promise(() => migrateTuiConfig({ directories, cwd: ctx.directory }))
 
-  const projectFiles = Flag.KILO_DISABLE_PROJECT_CONFIG ? [] : yield* ConfigPaths.files("tui", ctx.directory)
+  const projectFiles = Flag.HUIMA_DISABLE_PROJECT_CONFIG ? [] : yield* ConfigPaths.files("tui", ctx.directory)
 
   const acc: Acc = {
     result: {},
@@ -107,9 +107,9 @@ const loadState = Effect.fn("TuiConfig.loadState")(function* (ctx: { directory: 
     yield* Effect.promise(() => mergeFile(acc, file, ctx)).pipe(Effect.orDie)
   }
 
-  // 2. Explicit KILO_TUI_CONFIG override, if set.
-  if (Flag.KILO_TUI_CONFIG) {
-    const configFile = Flag.KILO_TUI_CONFIG
+  // 2. Explicit HUIMA_TUI_CONFIG override, if set.
+  if (Flag.HUIMA_TUI_CONFIG) {
+    const configFile = Flag.HUIMA_TUI_CONFIG
     yield* Effect.promise(() => mergeFile(acc, configFile, ctx)).pipe(Effect.orDie)
     log.debug("loaded custom tui config", { path: configFile })
   }
@@ -119,18 +119,18 @@ const loadState = Effect.fn("TuiConfig.loadState")(function* (ctx: { directory: 
     yield* Effect.promise(() => mergeFile(acc, file, ctx)).pipe(Effect.orDie)
   }
 
-  // 4. `.opencode` directories (and KILO_CONFIG_DIR) discovered while
+  // 4. `.opencode` directories (and HUIMA_CONFIG_DIR) discovered while
   // walking up the tree. Also returned below so callers can install plugin
   // dependencies from each location.
-  // kilocode_change start - also load tui.json from .kilo/.kilocode
+  // huimacode_change start - also load tui.json from .huima/.huimacode
   const dirs = unique(directories).filter(
     (dir) =>
-      dir.endsWith(".kilo") || dir.endsWith(".kilocode") || dir.endsWith(".opencode") || dir === Flag.KILO_CONFIG_DIR,
+      dir.endsWith(".huima") || dir.endsWith(".huimacode") || dir.endsWith(".opencode") || dir === Flag.HUIMA_CONFIG_DIR,
   )
-  // kilocode_change end
+  // huimacode_change end
 
   for (const dir of dirs) {
-    // if (!dir.endsWith(".opencode") && dir !== Flag.KILO_CONFIG_DIR) continue // kilocode_change
+    // if (!dir.endsWith(".opencode") && dir !== Flag.HUIMA_CONFIG_DIR) continue // huimacode_change
     for (const file of ConfigPaths.fileInDirectory(dir, "tui")) {
       yield* Effect.promise(() => mergeFile(acc, file, ctx)).pipe(Effect.orDie)
     }
@@ -147,9 +147,9 @@ const loadState = Effect.fn("TuiConfig.loadState")(function* (ctx: { directory: 
   }
   acc.result.keybinds = ConfigKeybinds.Keybinds.parse(keybinds)
 
-  // kilocode_change start — inject Kilo default plugins to keep TUI aligned with server config
-  KilocodeDefaultPlugins.apply(acc.result, { disabled: Flag.KILO_DISABLE_DEFAULT_PLUGINS, log })
-  // kilocode_change end
+  // huimacode_change start — inject Huima default plugins to keep TUI aligned with server config
+  HuimacodeDefaultPlugins.apply(acc.result, { disabled: Flag.HUIMA_DISABLE_DEFAULT_PLUGINS, log })
+  // huimacode_change end
 
   return {
     config: acc.result,
@@ -170,7 +170,7 @@ export const layer = Layer.effect(
           .install(dir, {
             add: [
               {
-                name: "@kilocode/plugin",
+                name: "@huimacode/plugin",
                 version: InstallationLocal ? undefined : InstallationVersion,
               },
             ],

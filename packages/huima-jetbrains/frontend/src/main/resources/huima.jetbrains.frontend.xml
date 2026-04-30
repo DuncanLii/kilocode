@@ -1,0 +1,43 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.frontend"/>
+        <module name="huima.jetbrains.shared"/>
+    </dependencies>
+
+    <resource-bundle>messages.HuimaBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Huima Code"
+                    anchor="left"
+                    icon="/icons/huima.svg"
+                    factoryClass="ai.huimacode.client.HuimaToolWindowFactory"/>
+
+        <registryKey key="huima.session.condense"
+                     description="Enable event condensing in the session update queue (merges redundant snapshots before model delivery)."
+                     defaultValue="true"
+                     restartRequired="false"
+                     overrides="false"/>
+        <registryKey key="huima.session.flushMs"
+                     description="Session update queue flush cadence in milliseconds."
+                     defaultValue="150"
+                     restartRequired="false"
+                     overrides="false"/>
+    </extensions>
+
+    <actions>
+        <action id="Huima.Restart"
+                class="ai.huimacode.client.actions.RestartHuimaAction"/>
+
+        <action id="Huima.Reinstall"
+                class="ai.huimacode.client.actions.ReinstallHuimaAction"/>
+
+        <group id="Huima.SettingsGroup">
+            <reference ref="Huima.Restart"/>
+            <reference ref="Huima.Reinstall"/>
+        </group>
+
+        <action id="Huima.Settings"
+                class="ai.huimacode.client.actions.HuimaSettingsAction"
+                icon="AllIcons.General.GearPlain"/>
+    </actions>
+</idea-plugin>

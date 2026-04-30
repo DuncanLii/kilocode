@@ -86,7 +86,7 @@ describe("installation", () => {
         Installation.Service.use((svc) => svc.latest("npm")).pipe(Effect.provide(layer)),
       )
       expect(result).toBe("1.5.0")
-      expect(calls).toContainEqual(["npm", "view", `@kilocode/cli@${InstallationChannel}`, "version", "--json"]) // kilocode_change
+      expect(calls).toContainEqual(["npm", "view", `@huimacode/cli@${InstallationChannel}`, "version", "--json"]) // huimacode_change
     })
 
     test("reads npm versions via bun pm view", async () => {
@@ -106,7 +106,7 @@ describe("installation", () => {
         Installation.Service.use((svc) => svc.latest("bun")).pipe(Effect.provide(layer)),
       )
       expect(result).toBe("1.6.0")
-      expect(calls).toContainEqual(["bun", "pm", "view", `@kilocode/cli@${InstallationChannel}`, "version", "--json"]) // kilocode_change
+      expect(calls).toContainEqual(["bun", "pm", "view", `@huimacode/cli@${InstallationChannel}`, "version", "--json"]) // huimacode_change
     })
 
     test("reads npm versions via pnpm view", async () => {
@@ -126,7 +126,7 @@ describe("installation", () => {
         Installation.Service.use((svc) => svc.latest("pnpm")).pipe(Effect.provide(layer)),
       )
       expect(result).toBe("1.7.0")
-      expect(calls).toContainEqual(["pnpm", "view", `@kilocode/cli@${InstallationChannel}`, "version", "--json"]) // kilocode_change
+      expect(calls).toContainEqual(["pnpm", "view", `@huimacode/cli@${InstallationChannel}`, "version", "--json"]) // huimacode_change
     })
 
     test("reads scoop manifest versions", async () => {
@@ -152,10 +152,10 @@ describe("installation", () => {
         () => jsonResponse({ versions: { stable: "2.0.0" } }),
         (cmd, args) => {
           // getBrewFormula: return core formula (no tap)
-          // kilocode_change start
-          if (cmd === "brew" && args.includes("--formula") && args.includes("Kilo-Org/tap/kilo")) return ""
-          if (cmd === "brew" && args.includes("--formula") && args.includes("kilo")) return "kilo"
-          // kilocode_change end
+          // huimacode_change start
+          if (cmd === "brew" && args.includes("--formula") && args.includes("Huima-Org/tap/huima")) return ""
+          if (cmd === "brew" && args.includes("--formula") && args.includes("huima")) return "huima"
+          // huimacode_change end
           return ""
         },
       )
@@ -173,9 +173,9 @@ describe("installation", () => {
       const layer = testLayer(
         () => jsonResponse({}), // HTTP not used for tap formula
         (cmd, args) => {
-          // kilocode_change start
-          if (cmd === "brew" && args.includes("Kilo-Org/tap/kilo") && args.includes("--formula")) return "kilo"
-          // kilocode_change end
+          // huimacode_change start
+          if (cmd === "brew" && args.includes("Huima-Org/tap/huima") && args.includes("--formula")) return "huima"
+          // huimacode_change end
           if (cmd === "brew" && args.includes("--json=v2")) return brewInfoJson
           return ""
         },

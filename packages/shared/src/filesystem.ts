@@ -1,5 +1,5 @@
 import { NodeFileSystem } from "@effect/platform-node"
-import { dirname, isAbsolute, join, relative, resolve as pathResolve, sep } from "path" // kilocode_change - harden containment checks
+import { dirname, isAbsolute, join, relative, resolve as pathResolve, sep } from "path" // huimacode_change - harden containment checks
 import { realpathSync } from "fs"
 import * as NFS from "fs/promises"
 import { lookup } from "mime-types"
@@ -231,9 +231,9 @@ export namespace AppFileSystem {
   }
 
   export function contains(parent: string, child: string) {
-    // kilocode_change start - reject cross-drive and escaped relative paths
+    // huimacode_change start - reject cross-drive and escaped relative paths
     const rel = relative(parent, child)
     return rel === "" || (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`))
-    // kilocode_change end
+    // huimacode_change end
   }
 }

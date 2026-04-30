@@ -1,31 +1,31 @@
 #!/usr/bin/env bun
 
 /**
- * Verifies that every Kilo-specific change in shared upstream-owned source files
- * is annotated with a kilocode_change marker.
+ * Verifies that every Huima-specific change in shared upstream-owned source files
+ * is annotated with a huimacode_change marker.
  *
  * Usage:
  *   bun run script/check-opencode-annotations.ts                  # diff against origin/main
  *   bun run script/check-opencode-annotations.ts --base <ref>     # diff against <ref>
  *
  * A line is "covered" if it:
- *   - contains a kilocode_change marker comment           (inline annotation)
- *   - falls inside a kilocode_change start/end block      (block annotation)
+ *   - contains a huimacode_change marker comment           (inline annotation)
+ *   - falls inside a huimacode_change start/end block      (block annotation)
  *   - is in a file whose first non-shebang non-empty line is (whole-file annotation)
- *     // kilocode_change - new file
+ *     // huimacode_change - new file
  *   - is empty / whitespace-only                          (skipped)
  *   - is itself a marker line                             (auto-covered)
  *
  * JS (//), JSX ({/ * ... * /}), YAML (#), TOML (#), and shell (#) comment styles are recognized.
  * Extensionless files with shebangs are treated as source files.
  *
- * Exempt paths (no markers needed — entirely Kilo-specific):
- *   - packages/opencode/src/kilocode/**
- *   - packages/opencode/test/kilocode/**
- *   - Any path containing "kilocode" in directory or filename
- *   - Any path with a directory starting with "kilo-" (e.g. kilo-sessions/)
+ * Exempt paths (no markers needed — entirely Huima-specific):
+ *   - packages/opencode/src/huimacode/**
+ *   - packages/opencode/test/huimacode/**
+ *   - Any path containing "huimacode" in directory or filename
+ *   - Any path with a directory starting with "huima-" (e.g. huima-sessions/)
  *   - script/upstream/**
- *   - Kilo-specific annotation checker support files
+ *   - Huima-specific annotation checker support files
  */
 
 import { spawnSync } from "node:child_process"
@@ -87,7 +87,7 @@ function isUpstreamMerge() {
 
 function isExempt(file: string) {
   const norm = file.replaceAll("\\", "/").toLowerCase()
-  if (norm.split("/").some((part) => part.includes("kilocode") || part.startsWith("kilo-"))) return true
+  if (norm.split("/").some((part) => part.includes("huimacode") || part.startsWith("huima-"))) return true
   return EXEMPT_SCOPES.some((scope) => norm === scope || norm.startsWith(`${scope}/`))
 }
 
@@ -100,7 +100,7 @@ function isSource(file: string) {
   const ext = path.extname(file)
   if (SOURCE_EXTS.has(ext)) return true
   if (ext) return false
-  return content(file).startsWith("#!") // kilocode_change
+  return content(file).startsWith("#!") // huimacode_change
 }
 
 function addedLines(file: string): Set<number> {
@@ -116,7 +116,7 @@ function addedLines(file: string): Set<number> {
   return out
 }
 
-// kilocode_change start
+// huimacode_change start
 function content(file: string) {
   const abs = path.join(ROOT, file)
   if (existsSync(abs)) return readFileSync(abs, "utf8")
@@ -127,10 +127,10 @@ function content(file: string) {
 
   return readFileSync(path.resolve(path.dirname(abs), target), "utf8")
 }
-// kilocode_change end
+// huimacode_change end
 
-// Matches the start of a kilocode_change marker in JS, JSX, YAML, TOML, and shell comments.
-const MARKER_PREFIX = /(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\b/
+// Matches the start of a huimacode_change marker in JS, JSX, YAML, TOML, and shell comments.
+const MARKER_PREFIX = /(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\b/
 
 function hasMarker(line: string) {
   return MARKER_PREFIX.test(line)
@@ -140,9 +140,9 @@ function coveredLines(text: string): { lines: string[]; covered: Set<number> } {
   const lines = text.split(/\r?\n/)
   const covered = new Set<number>()
 
-  // Whole-file annotation: first non-shebang non-empty line is a kilocode_change - new file marker.
+  // Whole-file annotation: first non-shebang non-empty line is a huimacode_change - new file marker.
   const first = lines.find((x) => x.trim() !== "" && !x.startsWith("#!"))
-  if (first?.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s*-\s*new\s*file\b/)) {
+  if (first?.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s*-\s*new\s*file\b/)) {
     for (let i = 1; i <= lines.length; i++) covered.add(i)
     return { lines, covered }
   }
@@ -152,13 +152,13 @@ function coveredLines(text: string): { lines: string[]; covered: Set<number> } {
     const n = i + 1
     const line = lines[i] ?? ""
 
-    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s+start\b/)) {
+    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s+start\b/)) {
       block = true
       covered.add(n)
       continue
     }
 
-    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s+end\b/)) {
+    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s+end\b/)) {
       covered.add(n)
       block = false
       continue
@@ -195,7 +195,7 @@ for (const file of files) {
   const nums = addedLines(file)
   if (nums.size === 0) continue
 
-  const text = content(file) // kilocode_change
+  const text = content(file) // huimacode_change
   const { lines, covered } = coveredLines(text)
 
   for (const n of nums) {
@@ -208,51 +208,51 @@ for (const file of files) {
 }
 
 if (violations.length === 0) {
-  console.log("All shared upstream changes are annotated with kilocode_change markers.")
+  console.log("All shared upstream changes are annotated with huimacode_change markers.")
   process.exit(0)
 }
 
 console.error(
   [
-    "Unannotated Kilo changes found in shared upstream files:",
+    "Unannotated Huima changes found in shared upstream files:",
     "",
     ...violations,
     "",
-    "Every Kilo-specific change in shared upstream source files must be annotated.",
+    "Every Huima-specific change in shared upstream source files must be annotated.",
     "",
     "Checked paths:",
     ...SCOPES.map((scope) => `  - ${scope}/**`),
     "",
     "Inline (single line):",
-    "  const url = Flag.KILO_MODELS_URL || 'https://models.dev' // kilocode_change",
+    "  const url = Flag.HUIMA_MODELS_URL || 'https://models.dev' // huimacode_change",
     "",
     "Block (multiple lines):",
-    "  // kilocode_change start",
+    "  // huimacode_change start",
     "  ...",
-    "  // kilocode_change end",
+    "  // huimacode_change end",
     "",
     "JSX/TSX (inside JSX templates):",
-    "  {/* kilocode_change */}",
-    "  {/* kilocode_change start */}",
+    "  {/* huimacode_change */}",
+    "  {/* huimacode_change start */}",
     "  ...",
-    "  {/* kilocode_change end */}",
+    "  {/* huimacode_change end */}",
     "",
     "YAML/TOML/shell:",
-    "  # kilocode_change",
-    "  # kilocode_change start",
+    "  # huimacode_change",
+    "  # huimacode_change start",
     "  ...",
-    "  # kilocode_change end",
+    "  # huimacode_change end",
     "",
     "New file:",
-    "  // kilocode_change - new file",
+    "  // huimacode_change - new file",
     "",
     "Exempt paths (no markers needed):",
-    "  - packages/opencode/src/kilocode/**",
-    "  - packages/opencode/test/kilocode/**",
-    "  - Any path containing 'kilocode' in the directory or filename",
-    "  - Any directory starting with 'kilo-' (e.g. kilo-sessions/)",
+    "  - packages/opencode/src/huimacode/**",
+    "  - packages/opencode/test/huimacode/**",
+    "  - Any path containing 'huimacode' in the directory or filename",
+    "  - Any directory starting with 'huima-' (e.g. huima-sessions/)",
     "  - script/upstream/**",
-    "  - Kilo-specific annotation checker support files",
+    "  - Huima-specific annotation checker support files",
     "",
     "See AGENTS.md for details.",
   ].join("\n"),

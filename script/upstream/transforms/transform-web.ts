@@ -1,15 +1,15 @@
 #!/usr/bin/env bun
 /**
- * Transform web/docs files with Kilo branding
+ * Transform web/docs files with Huima branding
  *
  * This script handles documentation and web content files (.mdx, etc.)
- * by transforming OpenCode references to Kilo.
+ * by transforming OpenCode references to Huima.
  */
 
 import { $ } from "bun"
 import { info, success, warn, debug } from "../utils/logger"
 import { defaultConfig } from "../utils/config"
-import { oursHasKilocodeChanges } from "../utils/git"
+import { oursHasHuimacodeChanges } from "../utils/git"
 
 export interface WebTransformResult {
   file: string
@@ -34,73 +34,73 @@ const WEB_REPLACEMENTS: WebReplacement[] = [
   // GitHub references
   {
     pattern: /github\.com\/anomalyco\/opencode/g,
-    replacement: "github.com/Kilo-Org/kilocode",
+    replacement: "github.com/Huima-Org/huimacode",
     description: "GitHub URL",
   },
   {
     pattern: /anomalyco\/opencode/g,
-    replacement: "Kilo-Org/kilocode",
+    replacement: "Huima-Org/huimacode",
     description: "GitHub repo",
   },
 
   // Domains
   {
     pattern: /app\.opencode\.ai/g,
-    replacement: "app.kilo.ai",
+    replacement: "app.huima.ai",
     description: "App domain",
   },
   {
     pattern: /opencode\.ai(?!\/zen)/g,
-    replacement: "kilo.ai",
+    replacement: "huima.ai",
     description: "Main domain (excluding zen)",
   },
 
   // Product names
   {
     pattern: /OpenCode Desktop/g,
-    replacement: "Kilo Desktop",
+    replacement: "Huima Desktop",
     description: "Desktop name",
   },
   {
     pattern: /\bOpenCode\b(?!\.json|\/| Zen)/g,
-    replacement: "Kilo",
+    replacement: "Huima",
     description: "Product name",
   },
 
   // CLI commands
   {
     pattern: /npx opencode(?!\w)/g,
-    replacement: "npx kilo",
+    replacement: "npx huima",
     description: "npx command",
   },
   {
     pattern: /bun add opencode(?!\w)/g,
-    replacement: "bun add kilo",
+    replacement: "bun add huima",
     description: "bun add command",
   },
   {
     pattern: /npm install opencode(?!\w)/g,
-    replacement: "npm install kilo",
+    replacement: "npm install huima",
     description: "npm install command",
   },
   {
     pattern: /opencode upgrade/g,
-    replacement: "kilo upgrade",
+    replacement: "huima upgrade",
     description: "upgrade command",
   },
   {
     pattern: /opencode dev/g,
-    replacement: "kilo dev",
+    replacement: "huima dev",
     description: "dev command",
   },
   {
     pattern: /opencode serve/g,
-    replacement: "kilo serve",
+    replacement: "huima serve",
     description: "serve command",
   },
   {
     pattern: /opencode auth/g,
-    replacement: "kilo auth",
+    replacement: "huima auth",
     description: "auth command",
   },
 ]
@@ -179,9 +179,9 @@ export async function transformWebFile(file: string, options: WebTransformOption
     return { file, action: "transformed", replacements: 0, dryRun: true }
   }
 
-  // If our version has kilocode_change markers, flag for manual resolution
-  if (await oursHasKilocodeChanges(file)) {
-    warn(`${file} has kilocode_change markers — skipping auto-transform, needs manual resolution`)
+  // If our version has huimacode_change markers, flag for manual resolution
+  if (await oursHasHuimacodeChanges(file)) {
+    warn(`${file} has huimacode_change markers — skipping auto-transform, needs manual resolution`)
     return { file, action: "flagged", replacements: 0, dryRun: false }
   }
 

@@ -16,7 +16,7 @@ test("does not recommend skip for unrelated packages", () => {
   )
 })
 
-test("recommends keep ours for Kilo directories", () => {
-  expect(getRecommendation("packages/kilo-vscode/.prettierignore", [], []).recommendation).toBe("keep-ours")
-  expect(getRecommendation("packages/kilo-i18n/tsconfig.json", [], []).recommendation).toBe("keep-ours")
+test("recommends keep ours for Huima directories", () => {
+  expect(getRecommendation("packages/huima-vscode/.prettierignore", [], []).recommendation).toBe("keep-ours")
+  expect(getRecommendation("packages/huima-i18n/tsconfig.json", [], []).recommendation).toBe("keep-ours")
 })

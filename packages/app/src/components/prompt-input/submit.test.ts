@@ -63,8 +63,8 @@ beforeAll(async () => {
     useParams: () => params,
   }))
 
-  mock.module("@kilocode/sdk/v2/client", () => ({
-    createKiloClient: (input: { directory: string }) => {
+  mock.module("@huimacode/sdk/v2/client", () => ({
+    createHuimaClient: (input: { directory: string }) => {
       createdClients.push(input.directory)
       return clientFor(input.directory)
     },

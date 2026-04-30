@@ -1,4 +1,4 @@
-// kilocode_change - new file
+// huimacode_change - new file
 import { describe, expect, test } from "bun:test"
 
 describe("Auto mode flag", () => {

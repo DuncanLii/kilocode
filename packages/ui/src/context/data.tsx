@@ -1,4 +1,4 @@
-import type { Message, Session, Part, SnapshotFileDiff, SessionStatus, ProviderListResponse } from "@kilocode/sdk/v2"
+import type { Message, Session, Part, SnapshotFileDiff, SessionStatus, ProviderListResponse } from "@huimacode/sdk/v2"
 import { createSimpleContext } from "./helper"
 import { PreloadMultiFileDiffResult } from "@pierre/diffs/ssr"
 
@@ -30,7 +30,7 @@ export type NavigateToSessionFn = (sessionID: string) => void
 
 export type SessionHrefFn = (sessionID: string) => string
 
-// kilocode_change start
+// huimacode_change start
 export type OpenFileFn = (filePath: string, line?: number, column?: number) => void
 
 export type OpenDiffFn = (diff: {
@@ -42,7 +42,7 @@ export type OpenDiffFn = (diff: {
 }) => void
 
 export type OpenUrlFn = (url: string) => void
-// kilocode_change end
+// huimacode_change end
 
 export const { use: useData, provider: DataProvider } = createSimpleContext({
   name: "Data",
@@ -51,9 +51,9 @@ export const { use: useData, provider: DataProvider } = createSimpleContext({
     directory: string
     onNavigateToSession?: NavigateToSessionFn
     onSessionHref?: SessionHrefFn
-    onOpenFile?: OpenFileFn // kilocode_change
-    onOpenDiff?: OpenDiffFn // kilocode_change
-    onOpenUrl?: OpenUrlFn // kilocode_change
+    onOpenFile?: OpenFileFn // huimacode_change
+    onOpenDiff?: OpenDiffFn // huimacode_change
+    onOpenUrl?: OpenUrlFn // huimacode_change
   }) => {
     return {
       get store() {
@@ -64,9 +64,9 @@ export const { use: useData, provider: DataProvider } = createSimpleContext({
       },
       navigateToSession: props.onNavigateToSession,
       sessionHref: props.onSessionHref,
-      openFile: props.onOpenFile, // kilocode_change
-      openDiff: props.onOpenDiff, // kilocode_change
-      openUrl: props.onOpenUrl, // kilocode_change
+      openFile: props.onOpenFile, // huimacode_change
+      openDiff: props.onOpenDiff, // huimacode_change
+      openUrl: props.onOpenUrl, // huimacode_change
     }
   },
 })

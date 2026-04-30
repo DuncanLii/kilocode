@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@kilocode/sdk",
+  "name": "@huimacode/sdk",
   "version": "7.2.31",
   "type": "module",
   "license": "MIT",
@@ -34,7 +34,7 @@
   "peerDependencies": {},
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kilo-Org/kilocode",
+    "url": "https://github.com/Huima-Org/huimacode",
     "directory": "packages/sdk/js"
   }
 }

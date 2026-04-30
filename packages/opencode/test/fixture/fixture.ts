@@ -10,7 +10,7 @@ import type { Config } from "../../src/config"
 import { InstanceRef } from "../../src/effect/instance-ref"
 import { Instance } from "../../src/project/instance"
 import { TestLLMServer } from "../lib/llm-server"
-import { remove as cleanup } from "../kilocode/cleanup" // kilocode_change
+import { remove as cleanup } from "../huimacode/cleanup" // huimacode_change
 
 // Strip null bytes from paths (defensive fix for CI environment issues)
 function sanitizePath(p: string): string {
@@ -25,7 +25,7 @@ function exists(dir: string) {
 }
 
 function clean(dir: string) {
-  return cleanup(dir) // kilocode_change
+  return cleanup(dir) // huimacode_change
 }
 
 async function stop(dir: string) {
@@ -54,7 +54,7 @@ export async function tmpdir<T>(options?: TmpDirOptions<T>) {
     await Bun.write(
       path.join(dirpath, "opencode.json"),
       JSON.stringify({
-        $schema: "https://app.kilo.ai/config.json",
+        $schema: "https://app.huima.ai/config.json",
         ...options.config,
       }),
     )

@@ -6,12 +6,12 @@ import { Provider } from "@/provider"
 import { errors } from "../../error"
 import { lazy } from "@/util/lazy"
 import { jsonRequest } from "./trace"
-// kilocode_change start
-import { fetchDefaultModel } from "@kilocode/kilo-gateway"
+// huimacode_change start
+import { fetchDefaultModel } from "@huimacode/huima-gateway"
 import { Auth } from "@/auth"
 import { Effect } from "effect"
 import { ModelID, ProviderID } from "@/provider/schema"
-// kilocode_change end
+// huimacode_change end
 
 export const ConfigRoutes = lazy(() =>
   new Hono()
@@ -65,7 +65,7 @@ export const ConfigRoutes = lazy(() =>
           return config
         }),
     )
-    // kilocode_change start
+    // huimacode_change start
     .get(
       "/warnings",
       describeRoute({
@@ -87,7 +87,7 @@ export const ConfigRoutes = lazy(() =>
         return c.json(await Config.warnings())
       },
     )
-    // kilocode_change end
+    // huimacode_change end
     .get(
       "/providers",
       describeRoute({
@@ -111,25 +111,25 @@ export const ConfigRoutes = lazy(() =>
           const providers = yield* svc.list()
           const defaults = Provider.defaultModelIDs(providers)
 
-          // kilocode_change start - Fetch default model from Kilo API when the kilo provider is available.
-          // Only call the Kilo API when the kilo provider is actually available.
+          // huimacode_change start - Fetch default model from Huima API when the huima provider is available.
+          // Only call the Huima API when the huima provider is actually available.
           // This prevents unnecessary network calls for teams using only their
           // own providers (e.g. LiteLLM) via enabled_providers config.
-          if (providers[ProviderID.kilo]) {
+          if (providers[ProviderID.huima]) {
             const auth = yield* Auth.Service
-            const kiloAuth = yield* auth.get("kilo")
-            const token = kiloAuth?.type === "oauth" ? kiloAuth.access : kiloAuth?.key
-            const organizationId = kiloAuth?.type === "oauth" ? kiloAuth.accountId : undefined
-            const kiloApiDefault = yield* Effect.promise(() => fetchDefaultModel(token, organizationId))
-            if (kiloApiDefault && providers[ProviderID.kilo]?.models[kiloApiDefault]) {
-              defaults[ProviderID.kilo] = ModelID.make(kiloApiDefault)
+            const huimaAuth = yield* auth.get("huima")
+            const token = huimaAuth?.type === "oauth" ? huimaAuth.access : huimaAuth?.key
+            const organizationId = huimaAuth?.type === "oauth" ? huimaAuth.accountId : undefined
+            const huimaApiDefault = yield* Effect.promise(() => fetchDefaultModel(token, organizationId))
+            if (huimaApiDefault && providers[ProviderID.huima]?.models[huimaApiDefault]) {
+              defaults[ProviderID.huima] = ModelID.make(huimaApiDefault)
             }
           }
-          // kilocode_change end
+          // huimacode_change end
 
           return {
             providers: Object.values(providers),
-            default: defaults, // kilocode_change
+            default: defaults, // huimacode_change
           }
         }),
     ),

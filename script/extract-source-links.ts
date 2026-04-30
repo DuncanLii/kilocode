@@ -13,13 +13,13 @@ import { Glob } from "bun"
 import path from "path"
 
 const ROOT = path.resolve(import.meta.dir, "..")
-const OUTPUT = path.join(ROOT, "packages/kilo-docs/source-links.md")
+const OUTPUT = path.join(ROOT, "packages/huima-docs/source-links.md")
 
 const check = process.argv.includes("--check")
 
 const DIRS = [
-  path.join(ROOT, "packages/kilo-vscode/src"),
-  path.join(ROOT, "packages/kilo-vscode/webview-ui"),
+  path.join(ROOT, "packages/huima-vscode/src"),
+  path.join(ROOT, "packages/huima-vscode/webview-ui"),
   path.join(ROOT, "packages/opencode/src"),
 ]
 
@@ -34,8 +34,8 @@ const URL_RE = /https?:\/\/[^\s"'`)\]},;*\\<>]+/g
 const EXCLUDE_PATTERNS = [
   // Localhost and internal
   /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)/,
-  /^https?:\/\/kilo\.internal/,
-  /^https?:\/\/dev\.kilo\.ai/,
+  /^https?:\/\/huima\.internal/,
+  /^https?:\/\/dev\.huima\.ai/,
   /^https?:\/\/tauri\.localhost/,
   // Example/placeholder URLs
   /^https?:\/\/example\.com/,
@@ -43,8 +43,8 @@ const EXCLUDE_PATTERNS = [
   /^https?:\/\/api\.myprovider\.com/,
   /^https?:\/\/synthetic\.new/,
   // API endpoints (not user-facing)
-  /^https?:\/\/api\.kilo\.ai\/api\//,
-  /^https?:\/\/ingest\.kilosessions\.ai/,
+  /^https?:\/\/api\.huima\.ai\/api\//,
+  /^https?:\/\/ingest\.huimasessions\.ai/,
   /^https?:\/\/api\.openai\.com/,
   /^https?:\/\/api\.github\.com/,
   /^https?:\/\/api\.githubcopilot\.com/,
@@ -98,17 +98,17 @@ function shouldSkipFile(filepath: string): boolean {
   if (/\.test\.[jt]sx?$/.test(filepath)) return true
   if (/\.spec\.[jt]sx?$/.test(filepath)) return true
   if (/\.stories\.[jt]sx?$/.test(filepath)) return true
-  if (parts.includes("i18n") && path.basename(filepath) !== "en.ts") return true // kilocode_change
+  if (parts.includes("i18n") && path.basename(filepath) !== "en.ts") return true // huimacode_change
   const basename = path.basename(filepath)
   if (SKIP_FILES.includes(basename)) return true
   return false
 }
 
-// kilocode_change start
+// huimacode_change start
 function source(filepath: string): string {
   return path.relative(ROOT, filepath).replaceAll(path.sep, "/")
 }
-// kilocode_change end
+// huimacode_change end
 
 function clean(url: string): string {
   return url.replace(/[.),:;]+$/, "").replace(/<\/?\w+>$/, "")
@@ -121,7 +121,7 @@ async function extract(): Promise<Map<string, Set<string>>> {
     for (const ext of EXTENSIONS) {
       const glob = new Glob(`**/*.${ext}`)
       for await (const entry of glob.scan({ cwd: dir, absolute: true })) {
-        // kilocode_change start
+        // huimacode_change start
         const file = source(entry)
         if (shouldSkipFile(file)) continue
         const content = await Bun.file(entry).text()
@@ -133,7 +133,7 @@ async function extract(): Promise<Map<string, Set<string>>> {
             links.get(url)!.add(file)
           }
         }
-        // kilocode_change end
+        // huimacode_change end
       }
     }
   }
@@ -170,12 +170,12 @@ if (check) {
     .text()
     .catch(() => "")
   if (committed === output) {
-    console.log("packages/kilo-docs/source-links.md is up to date.")
+    console.log("packages/huima-docs/source-links.md is up to date.")
     process.exit(0)
   }
   console.error(
     [
-      "ERROR: packages/kilo-docs/source-links.md is out of date.",
+      "ERROR: packages/huima-docs/source-links.md is out of date.",
       "",
       "Run the following command locally and commit the result:",
       "",
@@ -187,4 +187,4 @@ if (check) {
 }
 
 await Bun.write(OUTPUT, output)
-console.log(`Wrote ${sorted.length} unique URLs to packages/kilo-docs/source-links.md`)
+console.log(`Wrote ${sorted.length} unique URLs to packages/huima-docs/source-links.md`)

@@ -25,7 +25,7 @@ await createClient({
     },
     {
       name: "@hey-api/sdk",
-      instance: "KiloClient",
+      instance: "HuimaClient",
       exportFromIndex: false,
       auth: false,
       paramsStructure: "flat",

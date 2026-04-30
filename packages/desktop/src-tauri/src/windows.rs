@@ -60,9 +60,9 @@ impl MainWindow {
         .maximized(true)
         .initialization_script(format!(
             r#"
-            window.__KILO__ ??= {{}};
-            window.__KILO__.updaterEnabled = {UPDATER_ENABLED};
-            window.__KILO__.wsl = {wsl_enabled};
+            window.__HUIMA__ ??= {{}};
+            window.__HUIMA__.updaterEnabled = {UPDATER_ENABLED};
+            window.__HUIMA__.wsl = {wsl_enabled};
           "#
         ));
 

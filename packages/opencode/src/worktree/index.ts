@@ -20,7 +20,7 @@ import { AppFileSystem } from "@opencode-ai/shared/filesystem"
 import { BootstrapRuntime } from "@/effect/bootstrap-runtime"
 import * as CrossSpawnSpawner from "@/effect/cross-spawn-spawner"
 import { InstanceState } from "@/effect"
-import { WorktreeCleanup } from "@/kilocode/worktree-cleanup" // kilocode_change
+import { WorktreeCleanup } from "@/huimacode/worktree-cleanup" // huimacode_change
 
 const log = Log.create({ service: "worktree" })
 
@@ -354,7 +354,7 @@ export const layer: Layer.Layer<
       )
     }
 
-    // kilocode_change start - use Kilo cleanup helper for slow Windows handle release
+    // huimacode_change start - use Huima cleanup helper for slow Windows handle release
     function cleanDirectory(target: string) {
       return Effect.promise(() => WorktreeCleanup.removeDirectory(target)).pipe(
         Effect.catch((error) =>
@@ -365,7 +365,7 @@ export const layer: Layer.Layer<
         ),
       )
     }
-    // kilocode_change end
+    // huimacode_change end
 
     const remove = Effect.fn("Worktree.remove")(function* (input: RemoveInput) {
       const ctx = yield* InstanceState.context
@@ -392,7 +392,7 @@ export const layer: Layer.Layer<
         return true
       }
 
-      const removed = yield* WorktreeCleanup.remove({ root: ctx.worktree, target: entry.path, git, stop: stopFsmonitor }) // kilocode_change
+      const removed = yield* WorktreeCleanup.remove({ root: ctx.worktree, target: entry.path, git, stop: stopFsmonitor }) // huimacode_change
       if (removed.code !== 0) {
         const next = yield* git(["worktree", "list", "--porcelain"], { cwd: ctx.worktree })
         if (next.code !== 0) {

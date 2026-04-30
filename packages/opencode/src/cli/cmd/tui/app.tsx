@@ -2,7 +2,7 @@ import { render, TimeToFirstDraw, useKeyboard, useRenderer, useTerminalDimension
 import * as Clipboard from "@tui/util/clipboard"
 import * as Selection from "@tui/util/selection"
 import * as Terminal from "@tui/util/terminal"
-import { createCliRenderer, MouseButton, TextAttributes, type CliRendererConfig } from "@opentui/core" // kilocode_change
+import { createCliRenderer, MouseButton, TextAttributes, type CliRendererConfig } from "@opentui/core" // huimacode_change
 import { RouteProvider, useRoute } from "@tui/context/route"
 import {
   Switch,
@@ -16,12 +16,12 @@ import {
   Show,
   on,
 } from "solid-js"
-import { win32DisableProcessedInput, win32FlushInputBuffer, win32InstallCtrlCGuard } from "./win32" // kilocode_change
+import { win32DisableProcessedInput, win32FlushInputBuffer, win32InstallCtrlCGuard } from "./win32" // huimacode_change
 import { Flag } from "@/flag/flag"
 import semver from "semver"
 import { DialogProvider, useDialog } from "@tui/ui/dialog"
 import { DialogProvider as DialogProviderList } from "@tui/component/dialog-provider"
-import { InstallationVersion } from "@/installation/version" // kilocode_change
+import { InstallationVersion } from "@/installation/version" // huimacode_change
 import { PluginRouteMissing } from "@tui/component/plugin-route-missing"
 import { ProjectProvider } from "@tui/context/project"
 import { EditorContextProvider } from "@tui/context/editor"
@@ -59,18 +59,18 @@ import { Provider } from "@/provider"
 import { ArgsProvider, useArgs, type Args } from "./context/args"
 import open from "open"
 import { PromptRefProvider, usePromptRef } from "./context/prompt"
-import * as KiloApp from "@/kilocode/cli/cmd/tui/app" // kilocode_change
+import * as HuimaApp from "@/huimacode/cli/cmd/tui/app" // huimacode_change
 import { TuiConfigProvider, useTuiConfig } from "./context/tui-config"
 import { TuiConfig } from "@/cli/cmd/tui/config/tui"
 import { createTuiApi, TuiPluginRuntime, type RouteMap } from "./plugin"
 import { FormatError, FormatUnknownError } from "@/cli/error"
-import { resetTerminalState } from "@/kilocode/cli/cmd/tui/util/terminal" // kilocode_change
+import { resetTerminalState } from "@/huimacode/cli/cmd/tui/util/terminal" // huimacode_change
 
 import type { EventSource } from "./context/sdk"
 import { DialogVariant } from "./component/dialog-variant"
 
 function rendererConfig(_config: TuiConfig.Info): CliRendererConfig {
-  const mouseEnabled = !Flag.KILO_DISABLE_MOUSE && (_config.mouse ?? true)
+  const mouseEnabled = !Flag.HUIMA_DISABLE_MOUSE && (_config.mouse ?? true)
 
   return {
     externalOutputMode: "passthrough",
@@ -140,19 +140,19 @@ export function tui(input: {
       await TuiPluginRuntime.dispose()
     }
 
-    // kilocode_change - safety net: ensure mouse tracking is disabled regardless of exit path
-    process.on("exit", resetTerminalState) // kilocode_change
+    // huimacode_change - safety net: ensure mouse tracking is disabled regardless of exit path
+    process.on("exit", resetTerminalState) // huimacode_change
 
     const renderer = await createCliRenderer(rendererConfig(input.config))
 
     await render(() => {
       return (
         <ErrorBoundary
-          // kilocode_change start
+          // huimacode_change start
           fallback={(error, reset) => (
             <ErrorComponent error={error} reset={reset} onBeforeExit={onBeforeExit} onExit={onExit} mode={mode} />
           )}
-          // kilocode_change end
+          // huimacode_change end
         >
           <ArgsProvider {...input.args}>
             <ExitProvider onBeforeExit={onBeforeExit} onExit={onExit}>
@@ -268,7 +268,7 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
     })
 
   useKeyboard((evt) => {
-    if (!Flag.KILO_EXPERIMENTAL_DISABLE_COPY_ON_SELECT) return
+    if (!Flag.HUIMA_EXPERIMENTAL_DISABLE_COPY_ON_SELECT) return
     const sel = renderer.getSelection()
     if (!sel) return
 
@@ -314,13 +314,13 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
   }
   const [terminalTitleEnabled, setTerminalTitleEnabled] = createSignal(kv.get("terminal_title_enabled", true))
 
-  KiloApp.useSessionEffects({ route, sdk, sync }) // kilocode_change
+  HuimaApp.useSessionEffects({ route, sdk, sync }) // huimacode_change
 
   // Update terminal window title based on current route and session
   createEffect(() => {
-    if (!terminalTitleEnabled() || Flag.KILO_DISABLE_TERMINAL_TITLE) return
+    if (!terminalTitleEnabled() || Flag.HUIMA_DISABLE_TERMINAL_TITLE) return
 
-    const titleDefault = KiloApp.APP_TITLE // kilocode_change
+    const titleDefault = HuimaApp.APP_TITLE // huimacode_change
 
     if (route.data.type === "home") {
       renderer.setTerminalTitle(titleDefault)
@@ -343,10 +343,10 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
       renderer.setTerminalTitle(`${titleDefault} | ${route.data.id}`)
     }
 
-    // kilocode_change start
-    const kiloTitle = KiloApp.getTerminalTitle(route, titleDefault)
-    if (kiloTitle) renderer.setTerminalTitle(kiloTitle)
-    // kilocode_change end
+    // huimacode_change start
+    const huimaTitle = HuimaApp.getTerminalTitle(route, titleDefault)
+    if (huimaTitle) renderer.setTerminalTitle(huimaTitle)
+    // huimacode_change end
   })
 
   const args = useArgs()
@@ -660,7 +660,7 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
       title: "Open docs",
       value: "docs.open",
       onSelect: () => {
-        open(KiloApp.DOCS_URL).catch(() => {}) // kilocode_change
+        open(HuimaApp.DOCS_URL).catch(() => {}) // huimacode_change
         dialog.clear()
       },
       category: "System",
@@ -769,7 +769,7 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
     },
   ])
 
-  KiloApp.init() // kilocode_change
+  HuimaApp.init() // huimacode_change
 
   event.on(TuiEvent.CommandExecute.type, (evt) => {
     command.trigger(evt.properties.command)
@@ -804,7 +804,7 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
   event.on("session.error", (evt) => {
     const error = evt.properties.error
     if (error && typeof error === "object" && error.name === "MessageAbortedError") return
-    if (KiloApp.handleSessionError(error, toast)) return // kilocode_change
+    if (HuimaApp.handleSessionError(error, toast)) return // huimacode_change
 
     const message = errorMessage(error)
 
@@ -856,7 +856,7 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
     await DialogAlert.show(
       dialog,
       "Update Complete",
-      `Successfully updated to ${KiloApp.APP_NAME} v${result.data.version}. Please restart the application.`, // kilocode_change
+      `Successfully updated to ${HuimaApp.APP_NAME} v${result.data.version}. Please restart the application.`, // huimacode_change
     )
 
     void exit()
@@ -876,16 +876,16 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
       height={dimensions().height}
       backgroundColor={theme.background}
       onMouseDown={(evt) => {
-        if (!Flag.KILO_EXPERIMENTAL_DISABLE_COPY_ON_SELECT) return
+        if (!Flag.HUIMA_EXPERIMENTAL_DISABLE_COPY_ON_SELECT) return
         if (evt.button !== MouseButton.RIGHT) return
 
         if (!Selection.copy(renderer, toast)) return
         evt.preventDefault()
         evt.stopPropagation()
       }}
-      onMouseUp={Flag.KILO_EXPERIMENTAL_DISABLE_COPY_ON_SELECT ? undefined : () => Selection.copy(renderer, toast)}
+      onMouseUp={Flag.HUIMA_EXPERIMENTAL_DISABLE_COPY_ON_SELECT ? undefined : () => Selection.copy(renderer, toast)}
     >
-      <Show when={Flag.KILO_SHOW_TTFD}>
+      <Show when={Flag.HUIMA_SHOW_TTFD}>
         <TimeToFirstDraw />
       </Show>
       <Show when={ready()}>
@@ -896,23 +896,23 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
           <Match when={route.data.type === "session"}>
             <Session />
           </Match>
-          {/* kilocode_change start */}
-          <Match when={route.data.type === "kiloclaw"}>
-            <KiloApp.KiloClawView />
+          {/* huimacode_change start */}
+          <Match when={route.data.type === "huimaclaw"}>
+            <HuimaApp.HuimaClawView />
           </Match>
-          {/* kilocode_change end */}
+          {/* huimacode_change end */}
         </Switch>
       </Show>
       {plugin()}
       <TuiPluginRuntime.Slot name="app" />
-      {/* kilocode_change start */}
+      {/* huimacode_change start */}
       <StartupLoading ready={ready} />
     </box>
   )
 }
-// kilocode_change end
+// huimacode_change end
 
-// kilocode_change start — guard against missing renderer context in ErrorBoundary fallback
+// huimacode_change start — guard against missing renderer context in ErrorBoundary fallback
 function tryUseRenderer() {
   try {
     return useRenderer()
@@ -928,9 +928,9 @@ function tryUseTerminalDimensions() {
     return undefined
   }
 }
-// kilocode_change end
+// huimacode_change end
 
-// kilocode_change start — inlined ErrorComponent with safe renderer/keyboard guards
+// huimacode_change start — inlined ErrorComponent with safe renderer/keyboard guards
 function ErrorComponent(props: {
   error: Error
   reset: () => void
@@ -948,7 +948,7 @@ function ErrorComponent(props: {
     renderer?.setTerminalTitle("")
     renderer?.destroy()
     win32FlushInputBuffer()
-    // kilocode_change - reset terminal state to disable mouse tracking on exit
+    // huimacode_change - reset terminal state to disable mouse tracking on exit
     resetTerminalState()
     await props.onExit()
   }
@@ -966,7 +966,7 @@ function ErrorComponent(props: {
 
   const [copied, setCopied] = createSignal(false)
 
-  const issueURL = new URL("https://github.com/Kilo-Org/kilocode/issues/new?template=bug-report.yml")
+  const issueURL = new URL("https://github.com/Huima-Org/huimacode/issues/new?template=bug-report.yml")
 
   // Choose safe fallback colors per mode since theme context may not be available
   const isLight = props.mode === "light"
@@ -1025,4 +1025,4 @@ function ErrorComponent(props: {
     </box>
   )
 }
-// kilocode_change end
+// huimacode_change end

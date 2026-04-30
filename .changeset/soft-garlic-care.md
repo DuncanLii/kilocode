@@ -1,5 +1,5 @@
 ---
-"@kilocode/kilo-jetbrains": patch
+"@huimacode/huima-jetbrains": patch
 ---
 
 Refine JetBrains session loading UI and settings actions.

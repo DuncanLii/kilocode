@@ -1,4 +1,4 @@
-// kilocode_change - new file
+// huimacode_change - new file
 import { Context, Effect, Layer, Schema, Types } from "effect"
 import { Bus } from "../bus"
 import { BusEvent } from "../bus/bus-event"
@@ -92,7 +92,7 @@ export namespace SessionNetwork {
   }
 
   class StateService extends Context.Service<StateService, { readonly get: () => Effect.Effect<StateShape> }>()(
-    "@kilocode/SessionNetwork.State",
+    "@huimacode/SessionNetwork.State",
   ) {}
 
   const stateLayer = Layer.effect(
@@ -122,7 +122,7 @@ export namespace SessionNetwork {
   export function disconnected(err: unknown) {
     const match = code(err)
     if (match && codes.has(match)) return true
-    // kilocode_change - recognize AbortSignal.timeout() errors
+    // huimacode_change - recognize AbortSignal.timeout() errors
     for (const item of chain(err)) {
       if (item instanceof DOMException && item.name === "TimeoutError") return true
     }
@@ -137,7 +137,7 @@ export namespace SessionNetwork {
   }
 
   export function message(err: unknown) {
-    // kilocode_change - check for timeout first
+    // huimacode_change - check for timeout first
     for (const item of chain(err)) {
       if (item instanceof DOMException && item.name === "TimeoutError") return "Request timed out"
     }
@@ -256,7 +256,7 @@ export namespace SessionNetwork {
         return
       }
       s.pending.delete(requestID)
-      // kilocode_change start — reconnect failed remote MCP servers after network recovery
+      // huimacode_change start — reconnect failed remote MCP servers after network recovery
       void MCP.status()
         .then((statuses) => {
           for (const [name, s] of Object.entries(statuses)) {
@@ -270,7 +270,7 @@ export namespace SessionNetwork {
         .catch((err) => {
           log.error("failed to get MCP status for reconnect", { err })
         })
-      // kilocode_change end
+      // huimacode_change end
       Bus.publish(Event.Replied, {
         sessionID: req.info.sessionID,
         requestID: req.info.id,

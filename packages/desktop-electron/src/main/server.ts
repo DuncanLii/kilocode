@@ -64,11 +64,11 @@ function prepareServerEnv(password: string) {
   const env = {
     ...process.env,
     ...shellEnv,
-    KILO_EXPERIMENTAL_ICON_DISCOVERY: "true",
-    KILO_EXPERIMENTAL_FILEWATCHER: "true",
-    KILO_CLIENT: "desktop",
-    KILO_SERVER_USERNAME: "opencode",
-    KILO_SERVER_PASSWORD: password,
+    HUIMA_EXPERIMENTAL_ICON_DISCOVERY: "true",
+    HUIMA_EXPERIMENTAL_FILEWATCHER: "true",
+    HUIMA_CLIENT: "desktop",
+    HUIMA_SERVER_USERNAME: "opencode",
+    HUIMA_SERVER_PASSWORD: password,
     XDG_STATE_HOME: app.getPath("userData"),
   }
   Object.assign(process.env, env)

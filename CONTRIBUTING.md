@@ -1,6 +1,6 @@
-# Contributing to Kilo CLI
+# Contributing to Huima CLI
 
-See [the Documentation for details on contributing](https://kilo.ai/docs/contributing).
+See [the Documentation for details on contributing](https://huima.ai/docs/contributing).
 
 ## TL;DR
 
@@ -12,9 +12,9 @@ There are lots of ways to contribute to the project:
 - **Feature Requests:** Suggest new features or improvements
 - **Community Support:** Help other users in the community
 
-The Kilo Community is [on Discord](https://kilo.ai/discord).
+The Huima Community is [on Discord](https://huima.ai/discord).
 
-## Developing Kilo CLI
+## Developing Huima CLI
 
 - **Requirements:** Bun 1.3.13+
 - Install dependencies and start the dev server from the repo root:
@@ -36,26 +36,26 @@ This auto-detects VS Code on macOS, Linux, and Windows. Override with `--app-pat
 
 ### Running against a different directory
 
-By default, `bun dev` runs Kilo CLI in the `packages/opencode` directory. To run it against a different directory or repository:
+By default, `bun dev` runs Huima CLI in the `packages/opencode` directory. To run it against a different directory or repository:
 
 ```bash
 bun dev <directory>
 ```
 
-To run Kilo CLI in the root of the repo itself:
+To run Huima CLI in the root of the repo itself:
 
 ```bash
 bun dev .
 ```
 
-### Running Kilo CLI from any folder
+### Running Huima CLI from any folder
 
-`bin/kilodev` is a self-locating launcher that runs this checkout from wherever you invoke it. Running it with no arguments launches the TUI pointed at the caller's directory; any arguments are forwarded to the CLI unchanged.
+`bin/huimadev` is a self-locating launcher that runs this checkout from wherever you invoke it. Running it with no arguments launches the TUI pointed at the caller's directory; any arguments are forwarded to the CLI unchanged.
 
 One-shot install (recommended). From the repo root:
 
 ```bash
-./bin/kilodev dev-setup
+./bin/huimadev dev-setup
 ```
 
 This detects your shell, shows exactly what it will add, asks for confirmation, writes an idempotent block to your rc file, and saves a timestamped backup of the original. Re-running is safe — it only rewrites when the snippet has changed.
@@ -70,16 +70,16 @@ Useful flags:
 
 Manual alternatives (equivalent, no CLI invocation needed):
 
-- Unix: add `alias kilodev='/path/to/kilocode/bin/kilodev'` to `~/.zshrc` / `~/.bashrc`, or `fish_add_path /path/to/kilocode/bin`.
-- Windows: add `C:\path\to\kilocode\bin` to PATH (System Environment Variables), or add `function kilodev { & "C:\path\to\kilocode\bin\kilodev.cmd" @args }` to `$PROFILE`.
+- Unix: add `alias huimadev='/path/to/huimacode/bin/huimadev'` to `~/.zshrc` / `~/.bashrc`, or `fish_add_path /path/to/huimacode/bin`.
+- Windows: add `C:\path\to\huimacode\bin` to PATH (System Environment Variables), or add `function huimadev { & "C:\path\to\huimacode\bin\huimadev.cmd" @args }` to `$PROFILE`.
 
 Then from anywhere:
 
 ```bash
 cd ~/some/project
-kilodev                      # opens TUI with project = ~/some/project
-kilodev dev-setup --print    # prints the alias line (scripting)
-kilodev run --dir "$PWD" "…" # subcommands pass through; use --dir for run/serve
+huimadev                      # opens TUI with project = ~/some/project
+huimadev dev-setup --print    # prints the alias line (scripting)
+huimadev run --dir "$PWD" "…" # subcommands pass through; use --dir for run/serve
 ```
 
 ### Building a "local" binary
@@ -93,14 +93,14 @@ To compile a standalone executable:
 Then run it with:
 
 ```bash
-./packages/opencode/dist/@kilocode/cli-<platform>/bin/kilo
+./packages/opencode/dist/@huimacode/cli-<platform>/bin/huima
 ```
 
 Replace `<platform>` with your platform (e.g., `darwin-arm64`, `linux-x64`).
 
-### Understanding bun dev vs kilo
+### Understanding bun dev vs huima
 
-During development, `bun dev` is the local equivalent of the built `kilo` command. Both run the same CLI interface:
+During development, `bun dev` is the local equivalent of the built `huima` command. Both run the same CLI interface:
 
 ```bash
 # Development (from project root)
@@ -108,29 +108,29 @@ bun dev --help           # Show all available commands
 bun dev serve            # Start headless API server
 
 # Production
-kilo --help          # Show all available commands
-kilo serve           # Start headless API server
+huima --help          # Show all available commands
+huima serve           # Start headless API server
 ```
 
 ### Testing with a local backend
 
-To point the CLI at a local backend (e.g., a locally running Kilo API server on port 3000), set the `KILO_API_URL` environment variable:
+To point the CLI at a local backend (e.g., a locally running Huima API server on port 3000), set the `HUIMA_API_URL` environment variable:
 
 ```bash
-KILO_API_URL=http://localhost:3000 bun dev
+HUIMA_API_URL=http://localhost:3000 bun dev
 ```
 
-This redirects all gateway traffic (auth, model listing, provider routing, profile, etc.) to your local server. The default is `https://api.kilo.ai`.
+This redirects all gateway traffic (auth, model listing, provider routing, profile, etc.) to your local server. The default is `https://api.huima.ai`.
 
 There are also optional overrides for other services:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `KILO_API_URL` | `https://api.kilo.ai` | Kilo API (gateway, auth, models, profile) |
-| `KILO_SESSION_INGEST_URL` | `https://ingest.kilosessions.ai` | Session export / cloud sync |
-| `KILO_MODELS_URL` | `https://models.dev` | Model metadata |
+| `HUIMA_API_URL` | `https://api.huima.ai` | Huima API (gateway, auth, models, profile) |
+| `HUIMA_SESSION_INGEST_URL` | `https://ingest.huimasessions.ai` | Session export / cloud sync |
+| `HUIMA_MODELS_URL` | `https://models.dev` | Model metadata |
 
-> **VS Code:** The repo includes a "VSCode - Run Extension (Local Backend)" launch config in `.vscode/launch.json` that sets `KILO_API_URL=http://localhost:3000` automatically.
+> **VS Code:** The repo includes a "VSCode - Run Extension (Local Backend)" launch config in `.vscode/launch.json` that sets `HUIMA_API_URL=http://localhost:3000` automatically.
 
 ## Issue Template Requirements
 
@@ -147,7 +147,7 @@ Current required fields by issue type:
 Recommended fields for bug reports, even when not strictly required by the template:
 
 - Plugins
-- Kilo version
+- Huima version
 - Steps to reproduce
 - Screenshot and/or share link
 - Operating System

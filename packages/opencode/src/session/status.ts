@@ -2,8 +2,8 @@ import { BusEvent } from "@/bus/bus-event"
 import { Bus } from "@/bus"
 import { InstanceState } from "@/effect"
 import { SessionID } from "./schema"
-import { QuestionID } from "@/question/schema" // kilocode_change
-import { makeRuntime } from "@/effect/run-service" // kilocode_change
+import { QuestionID } from "@/question/schema" // huimacode_change
+import { makeRuntime } from "@/effect/run-service" // huimacode_change
 import { zod } from "@/util/effect-zod"
 import { withStatics } from "@/util/schema"
 import { Effect, Layer, Context, Schema } from "effect"
@@ -22,13 +22,13 @@ export const Info = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("busy"),
   }),
-  // kilocode_change start
+  // huimacode_change start
   Schema.Struct({
     type: Schema.Literal("offline"),
     requestID: QuestionID,
     message: Schema.String,
   }),
-  // kilocode_change end
+  // huimacode_change end
 ])
   .annotate({ identifier: "SessionStatus" })
   .pipe(withStatics((s) => ({ zod: zod(s) })))
@@ -94,12 +94,12 @@ export const layer = Layer.effect(
 
 export const defaultLayer = layer.pipe(Layer.provide(Bus.layer))
 
-// kilocode_change start - legacy promise helpers for Kilo callsites
+// huimacode_change start - legacy promise helpers for Huima callsites
 const { runPromise } = makeRuntime(Service, defaultLayer)
 
 export const list = () => runPromise((svc) => svc.list())
 export const get = (sessionID: SessionID) => runPromise((svc) => svc.get(sessionID))
 export const set = (sessionID: SessionID, status: Info) => runPromise((svc) => svc.set(sessionID, status))
-// kilocode_change end
+// huimacode_change end
 
 export * as SessionStatus from "./status"

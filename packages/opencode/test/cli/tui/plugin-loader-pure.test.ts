@@ -32,10 +32,10 @@ test("skips external tui plugins in pure mode", async () => {
     },
   })
 
-  const pure = process.env.KILO_PURE
-  const meta = process.env.KILO_PLUGIN_META_FILE
-  process.env.KILO_PURE = "1"
-  process.env.KILO_PLUGIN_META_FILE = tmp.extra.meta
+  const pure = process.env.HUIMA_PURE
+  const meta = process.env.HUIMA_PLUGIN_META_FILE
+  process.env.HUIMA_PURE = "1"
+  process.env.HUIMA_PLUGIN_META_FILE = tmp.extra.meta
 
   const config: TuiConfig.Info = {
     plugin: [[tmp.extra.spec, { marker: tmp.extra.marker }]],
@@ -58,14 +58,14 @@ test("skips external tui plugins in pure mode", async () => {
     cwd.mockRestore()
     wait.mockRestore()
     if (pure === undefined) {
-      delete process.env.KILO_PURE
+      delete process.env.HUIMA_PURE
     } else {
-      process.env.KILO_PURE = pure
+      process.env.HUIMA_PURE = pure
     }
     if (meta === undefined) {
-      delete process.env.KILO_PLUGIN_META_FILE
+      delete process.env.HUIMA_PLUGIN_META_FILE
     } else {
-      process.env.KILO_PLUGIN_META_FILE = meta
+      process.env.HUIMA_PLUGIN_META_FILE = meta
     }
   }
 })

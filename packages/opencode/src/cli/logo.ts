@@ -1,4 +1,4 @@
-// kilocode_change start
+// huimacode_change start
 export const logo = {
   left: ["", "", ""],
   right: [
@@ -7,11 +7,11 @@ export const logo = {
     `██ ▀█▄ ██ ██████ ▀████▀   ▀█████ ██████ ██ `,
   ],
 }
-// kilocode_change end
+// huimacode_change end
 
 export const go = {
-  left: ["", "", "", ""], // kilocode_change
-  right: ["", "", "", ""], // kilocode_change
+  left: ["", "", "", ""], // huimacode_change
+  right: ["", "", "", ""], // huimacode_change
 }
 
 export const marks = "_^~,"

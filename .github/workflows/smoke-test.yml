@@ -1,5 +1,5 @@
-# kilocode_change - new file
-# Standalone smoke test — checks out kilo-bench and runs a small set of
+# huimacode_change - new file
+# Standalone smoke test — checks out huima-bench and runs a small set of
 # Harbor eval tasks against the latest published CLI (or a specific version).
 #
 # Tasks:  hello-world (~$0.01), log-summary-date-ranges (~$0.13)
@@ -10,9 +10,9 @@
 #   - workflow_call: from publish.yml after draft release assets are uploaded
 #
 # Required secrets:
-#   KILO_API_KEY         — Kilo Gateway key
-#   KILO_ORG_ID          — Kilo org ID
-#   BENCH_GITHUB_TOKEN   — PAT with contents:read on Kilo-Org/kilo-bench (private repo)
+#   HUIMA_API_KEY         — Huima Gateway key
+#   HUIMA_ORG_ID          — Huima org ID
+#   BENCH_GITHUB_TOKEN   — PAT with contents:read on Huima-Org/huima-bench (private repo)
 
 name: smoke-test
 
@@ -43,13 +43,13 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-      KILO_ORG_ID: ${{ secrets.KILO_ORG_ID }}
+      HUIMA_API_KEY: ${{ secrets.HUIMA_API_KEY }}
+      HUIMA_ORG_ID: ${{ secrets.HUIMA_ORG_ID }}
     steps:
-      - name: Checkout kilo-bench
+      - name: Checkout huima-bench
         uses: actions/checkout@v4
         with:
-          repository: Kilo-Org/kilo-bench
+          repository: Huima-Org/huima-bench
           token: ${{ secrets.BENCH_GITHUB_TOKEN }}
 
       - name: Install uv
@@ -65,8 +65,8 @@ jobs:
 
       - name: Validate API key
         run: |
-          if [[ -z "$KILO_API_KEY" ]]; then
-            echo "::error::KILO_API_KEY secret is not set."
+          if [[ -z "$HUIMA_API_KEY" ]]; then
+            echo "::error::HUIMA_API_KEY secret is not set."
             exit 1
           fi
 
@@ -88,9 +88,9 @@ jobs:
           # The tag_name filter yields at most one release and one asset,
           # so --jq returns a single URL without needing head/pipefail games.
           URL=$(gh api "repos/${{ github.repository }}/releases" \
-            --jq ".[] | select(.tag_name == \"v${VERSION}\") | .assets[] | select(.name == \"kilo-linux-x64.tar.gz\") | .url")
+            --jq ".[] | select(.tag_name == \"v${VERSION}\") | .assets[] | select(.name == \"huima-linux-x64.tar.gz\") | .url")
           if [[ -z "$URL" ]]; then
-            echo "::error::asset kilo-linux-x64.tar.gz not found for v${VERSION}"
+            echo "::error::asset huima-linux-x64.tar.gz not found for v${VERSION}"
             exit 1
           fi
           echo "cli_url=$URL" >> "$GITHUB_OUTPUT"
@@ -98,21 +98,21 @@ jobs:
 
       - name: Run smoke test — hello-world
         env:
-          KILO_CLI_URL: ${{ steps.cli.outputs.cli_url }}
-          KILO_CLI_GITHUB_TOKEN: ${{ github.token }}
+          HUIMA_CLI_URL: ${{ steps.cli.outputs.cli_url }}
+          HUIMA_CLI_GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./scripts/run_eval.sh \
-            -m kilo/anthropic/claude-sonnet-4.6 \
+            -m huima/anthropic/claude-sonnet-4.6 \
             -d hello-world \
             --job-name smoke-test-hello-world
 
       - name: Run smoke test — log-summary-date-ranges
         env:
-          KILO_CLI_URL: ${{ steps.cli.outputs.cli_url }}
-          KILO_CLI_GITHUB_TOKEN: ${{ github.token }}
+          HUIMA_CLI_URL: ${{ steps.cli.outputs.cli_url }}
+          HUIMA_CLI_GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./scripts/run_eval.sh \
-            -m kilo/anthropic/claude-sonnet-4.6 \
+            -m huima/anthropic/claude-sonnet-4.6 \
             -d terminal-bench-sample \
             -t "log-summary-date-ranges" \
             --job-name smoke-test-log-summary

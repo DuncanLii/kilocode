@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   close-non-compliant:
-    if: github.repository == 'Kilo-Org/kilocode' && false # kilocode_change - disabled: not needed in kilocode repo
+    if: github.repository == 'Huima-Org/huimacode' && false # huimacode_change - disabled: not needed in huimacode repo
     runs-on: ubuntu-latest
     steps:
       - name: Close non-compliant issues and PRs after 2 hours

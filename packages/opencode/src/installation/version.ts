@@ -1,13 +1,13 @@
 declare global {
-  const KILO_VERSION: string
-  const KILO_CHANNEL: string
-  const KILO_BUILD_KIND: string // kilocode_change
+  const HUIMA_VERSION: string
+  const HUIMA_CHANNEL: string
+  const HUIMA_BUILD_KIND: string // huimacode_change
 }
 
-export const InstallationVersion = typeof KILO_VERSION === "string" ? KILO_VERSION : "local"
-export const InstallationChannel = typeof KILO_CHANNEL === "string" ? KILO_CHANNEL : "local"
+export const InstallationVersion = typeof HUIMA_VERSION === "string" ? HUIMA_VERSION : "local"
+export const InstallationChannel = typeof HUIMA_CHANNEL === "string" ? HUIMA_CHANNEL : "local"
 export const InstallationLocal = InstallationChannel === "local"
-// kilocode_change start - distinguish release builds from source / local builds
+// huimacode_change start - distinguish release builds from source / local builds
 export const InstallationBuildKind: "source" | "release" =
-  typeof KILO_BUILD_KIND === "string" && KILO_BUILD_KIND === "release" ? "release" : "source"
-// kilocode_change end
+  typeof HUIMA_BUILD_KIND === "string" && HUIMA_BUILD_KIND === "release" ? "release" : "source"
+// huimacode_change end

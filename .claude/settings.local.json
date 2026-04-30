@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git checkout *)",
+      "Bash(chmod +x rename_script.sh)",
+      "Bash(./rename_script.sh)",
+      "Bash(chmod +x rename_dirs.sh)",
+      "Bash(./rename_dirs.sh)",
+      "Bash(chmod +x rename_files.sh)",
+      "Bash(./rename_files.sh)",
+      "Bash(grep -v \"\\\\.png$\")",
+      "Bash(grep -v \"\\\\.woff2$\")",
+      "Bash(grep -v \"\\\\.jpg$\")",
+      "Bash(grep -v \"\\\\.jpeg$\")",
+      "Bash(grep -v \"\\\\.gif$\")",
+      "Bash(grep -v \"\\\\.ico$\")",
+      "Bash(git remote *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}

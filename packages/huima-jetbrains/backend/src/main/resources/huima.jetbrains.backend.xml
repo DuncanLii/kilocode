@@ -1,0 +1,13 @@
+<idea-plugin>
+    <dependencies>
+        <module name="intellij.platform.backend"/>
+        <module name="intellij.platform.kernel.backend"/>
+        <module name="huima.jetbrains.shared"/>
+    </dependencies>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.rpc.backend.remoteApiProvider implementation="ai.huimacode.backend.rpc.HuimaAppRpcApiProvider"/>
+        <platform.rpc.backend.remoteApiProvider implementation="ai.huimacode.backend.rpc.HuimaProjectRpcApiProvider"/>
+        <platform.rpc.backend.remoteApiProvider implementation="ai.huimacode.backend.rpc.HuimaSessionRpcApiProvider"/>
+    </extensions>
+</idea-plugin>

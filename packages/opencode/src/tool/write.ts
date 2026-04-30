@@ -11,11 +11,11 @@ import { FileWatcher } from "../file/watcher"
 import { Format } from "../format"
 import { AppFileSystem } from "@opencode-ai/shared/filesystem"
 import { Instance } from "../project/instance"
-import { trimDiff, buildFileDiff } from "./edit" // kilocode_change
+import { trimDiff, buildFileDiff } from "./edit" // huimacode_change
 import { assertExternalDirectoryEffect } from "./external-directory"
-import { filterDiagnostics } from "./diagnostics" // kilocode_change
-import { ConfigValidation } from "../kilocode/config-validation" // kilocode_change
-import { EncodedIO } from "../kilocode/tool/encoded-io" // kilocode_change
+import { filterDiagnostics } from "./diagnostics" // huimacode_change
+import { ConfigValidation } from "../huimacode/config-validation" // huimacode_change
+import { EncodedIO } from "../huimacode/tool/encoded-io" // huimacode_change
 import * as Bom from "@/util/bom"
 
 const MAX_PROJECT_DIAGNOSTICS_FILES = 5
@@ -46,18 +46,18 @@ export const WriteTool = Tool.define(
           yield* assertExternalDirectoryEffect(ctx, filepath)
 
           const exists = yield* fs.existsSafe(filepath)
-          // kilocode_change start - encoding-aware read; Encoding.read strips UTF-8 BOMs so
+          // huimacode_change start - encoding-aware read; Encoding.read strips UTF-8 BOMs so
           // derive the BOM flag from the detected encoding label instead of the decoded text.
           const pre = exists ? yield* EncodedIO.read(filepath) : { text: "", encoding: "utf-8" }
           const source = { bom: pre.encoding === "utf-8-bom", text: pre.text, encoding: pre.encoding }
-          // kilocode_change end
+          // huimacode_change end
           const next = Bom.split(params.content)
           const desiredBom = source.bom || next.bom
           const contentOld = source.text
           const contentNew = next.text
 
           const diff = trimDiff(createTwoFilesPatch(filepath, filepath, contentOld, contentNew))
-          const filediff = buildFileDiff(filepath, contentOld, contentNew) // kilocode_change
+          const filediff = buildFileDiff(filepath, contentOld, contentNew) // huimacode_change
           yield* ctx.ask({
             permission: "edit",
             patterns: [path.relative(Instance.worktree, filepath)],
@@ -65,11 +65,11 @@ export const WriteTool = Tool.define(
             metadata: {
               filepath,
               diff,
-              filediff, // kilocode_change
+              filediff, // huimacode_change
             },
           })
 
-          yield* EncodedIO.write(filepath, Bom.join(contentNew, desiredBom), source.encoding) // kilocode_change - encoding-aware write (mkdirs) replaces fs.writeWithDirs
+          yield* EncodedIO.write(filepath, Bom.join(contentNew, desiredBom), source.encoding) // huimacode_change - encoding-aware write (mkdirs) replaces fs.writeWithDirs
           if (yield* format.file(filepath)) {
             yield* Bom.syncFile(fs, filepath, desiredBom)
           }
@@ -96,16 +96,16 @@ export const WriteTool = Tool.define(
             projectDiagnosticsCount++
             output += `\n\nLSP errors detected in other files:\n${block}`
           }
-          output += yield* Effect.promise(() => ConfigValidation.check(filepath)) // kilocode_change
+          output += yield* Effect.promise(() => ConfigValidation.check(filepath)) // huimacode_change
 
           return {
             title: path.relative(Instance.worktree, filepath),
             metadata: {
-              diagnostics: filterDiagnostics(diagnostics, [normalizedFilepath]), // kilocode_change
+              diagnostics: filterDiagnostics(diagnostics, [normalizedFilepath]), // huimacode_change
               filepath,
               exists: exists,
-              diff, // kilocode_change
-              filediff, // kilocode_change
+              diff, // huimacode_change
+              filediff, // huimacode_change
             },
             output,
           }

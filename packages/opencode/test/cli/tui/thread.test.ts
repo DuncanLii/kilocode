@@ -51,7 +51,7 @@ describe("tui thread", () => {
     const { TuiThreadCommand } = await import("../../../src/cli/cmd/tui/thread")
     const args: Parameters<NonNullable<typeof TuiThreadCommand.handler>>[0] = {
       _: [],
-      $0: "kilo", // kilocode_change
+      $0: "huima", // huimacode_change
       project,
       prompt: "hi",
       model: undefined,
@@ -59,13 +59,13 @@ describe("tui thread", () => {
       session: undefined,
       continue: false,
       fork: false,
-      "cloud-fork": undefined, // kilocode_change
-      cloudFork: undefined, // kilocode_change
+      "cloud-fork": undefined, // huimacode_change
+      cloudFork: undefined, // huimacode_change
       port: 0,
       hostname: "127.0.0.1",
       mdns: false,
-      "mdns-domain": "kilo.local", // kilocode_change
-      mdnsDomain: "kilo.local", // kilocode_change
+      "mdns-domain": "huima.local", // huimacode_change
+      mdnsDomain: "huima.local", // huimacode_change
       cors: [],
     }
     return TuiThreadCommand.handler(args)

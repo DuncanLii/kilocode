@@ -597,8 +597,8 @@ export type EventSessionCompacted = {
   }
 }
 
-export type EventKiloSessionsRemoteStatusChanged = {
-  type: "kilo-sessions.remote-status-changed"
+export type EventHuimaSessionsRemoteStatusChanged = {
+  type: "huima-sessions.remote-status-changed"
   properties: {
     enabled: boolean
     connected: boolean
@@ -1332,7 +1332,7 @@ export type GlobalEvent = {
     | EventTodoUpdated
     | EventVcsBranchUpdated
     | EventSessionCompacted
-    | EventKiloSessionsRemoteStatusChanged
+    | EventHuimaSessionsRemoteStatusChanged
     | EventWorktreeReady
     | EventWorktreeFailed
     | EventPtyCreated
@@ -1366,7 +1366,7 @@ export type GlobalEvent = {
 export type LogLevel = "DEBUG" | "INFO" | "WARN" | "ERROR"
 
 /**
- * Server configuration for kilo serve and web commands
+ * Server configuration for huima serve and web commands
  */
 export type ServerConfig = {
   /**
@@ -1382,7 +1382,7 @@ export type ServerConfig = {
    */
   mdns?: boolean
   /**
-   * Custom domain name for mDNS service (default: kilo.local)
+   * Custom domain name for mDNS service (default: huima.local)
    */
   mdnsDomain?: string
   /**
@@ -1791,7 +1791,7 @@ export type Config = {
   logLevel?: LogLevel
   server?: ServerConfig
   /**
-   * Command configuration, see https://kilo.ai/docs/commands
+   * Command configuration, see https://huima.ai/docs/commands
    */
   command?: {
     [key: string]: {
@@ -1852,7 +1852,7 @@ export type Config = {
    */
   enabled_providers?: Array<string>
   /**
-   * Enable remote control of sessions via Kilo Cloud. Equivalent to running /remote on startup.
+   * Enable remote control of sessions via Huima Cloud. Equivalent to running /remote on startup.
    */
   remote_control?: boolean
   indexing?: IndexingConfig
@@ -1881,7 +1881,7 @@ export type Config = {
     [key: string]: AgentConfig | undefined
   }
   /**
-   * Agent configuration, see https://kilo.ai/docs/agents
+   * Agent configuration, see https://huima.ai/docs/agents
    */
   agent?: {
     plan?: AgentConfig
@@ -2450,7 +2450,7 @@ export type Event =
   | EventTodoUpdated
   | EventVcsBranchUpdated
   | EventSessionCompacted
-  | EventKiloSessionsRemoteStatusChanged
+  | EventHuimaSessionsRemoteStatusChanged
   | EventWorktreeReady
   | EventWorktreeFailed
   | EventPtyCreated
@@ -6519,7 +6519,7 @@ export type EnhancePromptEnhanceResponses = {
 
 export type EnhancePromptEnhanceResponse = EnhancePromptEnhanceResponses[keyof EnhancePromptEnhanceResponses]
 
-export type KilocodeSessionImportProjectData = {
+export type HuimacodeSessionImportProjectData = {
   body?: {
     id: string
     worktree: string
@@ -6540,20 +6540,20 @@ export type KilocodeSessionImportProjectData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/session-import/project"
+  url: "/huimacode/session-import/project"
 }
 
-export type KilocodeSessionImportProjectErrors = {
+export type HuimacodeSessionImportProjectErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeSessionImportProjectError =
-  KilocodeSessionImportProjectErrors[keyof KilocodeSessionImportProjectErrors]
+export type HuimacodeSessionImportProjectError =
+  HuimacodeSessionImportProjectErrors[keyof HuimacodeSessionImportProjectErrors]
 
-export type KilocodeSessionImportProjectResponses = {
+export type HuimacodeSessionImportProjectResponses = {
   /**
    * Project import result
    */
@@ -6564,10 +6564,10 @@ export type KilocodeSessionImportProjectResponses = {
   }
 }
 
-export type KilocodeSessionImportProjectResponse =
-  KilocodeSessionImportProjectResponses[keyof KilocodeSessionImportProjectResponses]
+export type HuimacodeSessionImportProjectResponse =
+  HuimacodeSessionImportProjectResponses[keyof HuimacodeSessionImportProjectResponses]
 
-export type KilocodeSessionImportSessionData = {
+export type HuimacodeSessionImportSessionData = {
   body?: {
     id: string
     projectID: string
@@ -6606,20 +6606,20 @@ export type KilocodeSessionImportSessionData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/session-import/session"
+  url: "/huimacode/session-import/session"
 }
 
-export type KilocodeSessionImportSessionErrors = {
+export type HuimacodeSessionImportSessionErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeSessionImportSessionError =
-  KilocodeSessionImportSessionErrors[keyof KilocodeSessionImportSessionErrors]
+export type HuimacodeSessionImportSessionError =
+  HuimacodeSessionImportSessionErrors[keyof HuimacodeSessionImportSessionErrors]
 
-export type KilocodeSessionImportSessionResponses = {
+export type HuimacodeSessionImportSessionResponses = {
   /**
    * Session import result
    */
@@ -6630,10 +6630,10 @@ export type KilocodeSessionImportSessionResponses = {
   }
 }
 
-export type KilocodeSessionImportSessionResponse =
-  KilocodeSessionImportSessionResponses[keyof KilocodeSessionImportSessionResponses]
+export type HuimacodeSessionImportSessionResponse =
+  HuimacodeSessionImportSessionResponses[keyof HuimacodeSessionImportSessionResponses]
 
-export type KilocodeSessionImportMessageData = {
+export type HuimacodeSessionImportMessageData = {
   body?: {
     id: string
     sessionID: string
@@ -6690,20 +6690,20 @@ export type KilocodeSessionImportMessageData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/session-import/message"
+  url: "/huimacode/session-import/message"
 }
 
-export type KilocodeSessionImportMessageErrors = {
+export type HuimacodeSessionImportMessageErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeSessionImportMessageError =
-  KilocodeSessionImportMessageErrors[keyof KilocodeSessionImportMessageErrors]
+export type HuimacodeSessionImportMessageError =
+  HuimacodeSessionImportMessageErrors[keyof HuimacodeSessionImportMessageErrors]
 
-export type KilocodeSessionImportMessageResponses = {
+export type HuimacodeSessionImportMessageResponses = {
   /**
    * Message import result
    */
@@ -6714,10 +6714,10 @@ export type KilocodeSessionImportMessageResponses = {
   }
 }
 
-export type KilocodeSessionImportMessageResponse =
-  KilocodeSessionImportMessageResponses[keyof KilocodeSessionImportMessageResponses]
+export type HuimacodeSessionImportMessageResponse =
+  HuimacodeSessionImportMessageResponses[keyof HuimacodeSessionImportMessageResponses]
 
-export type KilocodeSessionImportPartData = {
+export type HuimacodeSessionImportPartData = {
   body?: {
     id: string
     messageID: string
@@ -6813,19 +6813,19 @@ export type KilocodeSessionImportPartData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/session-import/part"
+  url: "/huimacode/session-import/part"
 }
 
-export type KilocodeSessionImportPartErrors = {
+export type HuimacodeSessionImportPartErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeSessionImportPartError = KilocodeSessionImportPartErrors[keyof KilocodeSessionImportPartErrors]
+export type HuimacodeSessionImportPartError = HuimacodeSessionImportPartErrors[keyof HuimacodeSessionImportPartErrors]
 
-export type KilocodeSessionImportPartResponses = {
+export type HuimacodeSessionImportPartResponses = {
   /**
    * Part import result
    */
@@ -6836,38 +6836,38 @@ export type KilocodeSessionImportPartResponses = {
   }
 }
 
-export type KilocodeSessionImportPartResponse =
-  KilocodeSessionImportPartResponses[keyof KilocodeSessionImportPartResponses]
+export type HuimacodeSessionImportPartResponse =
+  HuimacodeSessionImportPartResponses[keyof HuimacodeSessionImportPartResponses]
 
-export type KilocodeHeapSnapshotData = {
+export type HuimacodeHeapSnapshotData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/heap/snapshot"
+  url: "/huimacode/heap/snapshot"
 }
 
-export type KilocodeHeapSnapshotErrors = {
+export type HuimacodeHeapSnapshotErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeHeapSnapshotError = KilocodeHeapSnapshotErrors[keyof KilocodeHeapSnapshotErrors]
+export type HuimacodeHeapSnapshotError = HuimacodeHeapSnapshotErrors[keyof HuimacodeHeapSnapshotErrors]
 
-export type KilocodeHeapSnapshotResponses = {
+export type HuimacodeHeapSnapshotResponses = {
   /**
    * Heap snapshot file path
    */
   200: string
 }
 
-export type KilocodeHeapSnapshotResponse = KilocodeHeapSnapshotResponses[keyof KilocodeHeapSnapshotResponses]
+export type HuimacodeHeapSnapshotResponse = HuimacodeHeapSnapshotResponses[keyof HuimacodeHeapSnapshotResponses]
 
-export type KilocodeRemoveSkillData = {
+export type HuimacodeRemoveSkillData = {
   body?: {
     location: string
   }
@@ -6876,28 +6876,28 @@ export type KilocodeRemoveSkillData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/skill/remove"
+  url: "/huimacode/skill/remove"
 }
 
-export type KilocodeRemoveSkillErrors = {
+export type HuimacodeRemoveSkillErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeRemoveSkillError = KilocodeRemoveSkillErrors[keyof KilocodeRemoveSkillErrors]
+export type HuimacodeRemoveSkillError = HuimacodeRemoveSkillErrors[keyof HuimacodeRemoveSkillErrors]
 
-export type KilocodeRemoveSkillResponses = {
+export type HuimacodeRemoveSkillResponses = {
   /**
    * Skill removed
    */
   200: boolean
 }
 
-export type KilocodeRemoveSkillResponse = KilocodeRemoveSkillResponses[keyof KilocodeRemoveSkillResponses]
+export type HuimacodeRemoveSkillResponse = HuimacodeRemoveSkillResponses[keyof HuimacodeRemoveSkillResponses]
 
-export type KilocodeRemoveAgentData = {
+export type HuimacodeRemoveAgentData = {
   body?: {
     name: string
   }
@@ -6906,47 +6906,47 @@ export type KilocodeRemoveAgentData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilocode/agent/remove"
+  url: "/huimacode/agent/remove"
 }
 
-export type KilocodeRemoveAgentErrors = {
+export type HuimacodeRemoveAgentErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KilocodeRemoveAgentError = KilocodeRemoveAgentErrors[keyof KilocodeRemoveAgentErrors]
+export type HuimacodeRemoveAgentError = HuimacodeRemoveAgentErrors[keyof HuimacodeRemoveAgentErrors]
 
-export type KilocodeRemoveAgentResponses = {
+export type HuimacodeRemoveAgentResponses = {
   /**
    * Agent removed
    */
   200: boolean
 }
 
-export type KilocodeRemoveAgentResponse = KilocodeRemoveAgentResponses[keyof KilocodeRemoveAgentResponses]
+export type HuimacodeRemoveAgentResponse = HuimacodeRemoveAgentResponses[keyof HuimacodeRemoveAgentResponses]
 
-export type KiloProfileData = {
+export type HuimaProfileData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/profile"
+  url: "/huima/profile"
 }
 
-export type KiloProfileErrors = {
+export type HuimaProfileErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KiloProfileError = KiloProfileErrors[keyof KiloProfileErrors]
+export type HuimaProfileError = HuimaProfileErrors[keyof HuimaProfileErrors]
 
-export type KiloProfileResponses = {
+export type HuimaProfileResponses = {
   /**
    * Profile data
    */
@@ -6967,9 +6967,9 @@ export type KiloProfileResponses = {
   }
 }
 
-export type KiloProfileResponse = KiloProfileResponses[keyof KiloProfileResponses]
+export type HuimaProfileResponse = HuimaProfileResponses[keyof HuimaProfileResponses]
 
-export type KiloOrganizationSetData = {
+export type HuimaOrganizationSetData = {
   body?: {
     organizationId: string | null
   }
@@ -6978,38 +6978,38 @@ export type KiloOrganizationSetData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/organization"
+  url: "/huima/organization"
 }
 
-export type KiloOrganizationSetErrors = {
+export type HuimaOrganizationSetErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KiloOrganizationSetError = KiloOrganizationSetErrors[keyof KiloOrganizationSetErrors]
+export type HuimaOrganizationSetError = HuimaOrganizationSetErrors[keyof HuimaOrganizationSetErrors]
 
-export type KiloOrganizationSetResponses = {
+export type HuimaOrganizationSetResponses = {
   /**
    * Organization updated successfully
    */
   200: boolean
 }
 
-export type KiloOrganizationSetResponse = KiloOrganizationSetResponses[keyof KiloOrganizationSetResponses]
+export type HuimaOrganizationSetResponse = HuimaOrganizationSetResponses[keyof HuimaOrganizationSetResponses]
 
-export type KiloModesData = {
+export type HuimaModesData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/modes"
+  url: "/huima/modes"
 }
 
-export type KiloModesResponses = {
+export type HuimaModesResponses = {
   /**
    * Organization modes list
    */
@@ -7042,9 +7042,9 @@ export type KiloModesResponses = {
   }
 }
 
-export type KiloModesResponse = KiloModesResponses[keyof KiloModesResponses]
+export type HuimaModesResponse = HuimaModesResponses[keyof HuimaModesResponses]
 
-export type KiloFimData = {
+export type HuimaFimData = {
   body?: {
     prefix: string
     suffix: string
@@ -7057,19 +7057,19 @@ export type KiloFimData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/fim"
+  url: "/huima/fim"
 }
 
-export type KiloFimErrors = {
+export type HuimaFimErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KiloFimError = KiloFimErrors[keyof KiloFimErrors]
+export type HuimaFimError = HuimaFimErrors[keyof HuimaFimErrors]
 
-export type KiloFimResponses = {
+export type HuimaFimResponses = {
   /**
    * Streaming FIM completion response
    */
@@ -7088,28 +7088,28 @@ export type KiloFimResponses = {
   }
 }
 
-export type KiloFimResponse = KiloFimResponses[keyof KiloFimResponses]
+export type HuimaFimResponse = HuimaFimResponses[keyof HuimaFimResponses]
 
-export type KiloNotificationsData = {
+export type HuimaNotificationsData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/notifications"
+  url: "/huima/notifications"
 }
 
-export type KiloNotificationsErrors = {
+export type HuimaNotificationsErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KiloNotificationsError = KiloNotificationsErrors[keyof KiloNotificationsErrors]
+export type HuimaNotificationsError = HuimaNotificationsErrors[keyof HuimaNotificationsErrors]
 
-export type KiloNotificationsResponses = {
+export type HuimaNotificationsResponses = {
   /**
    * Notifications list
    */
@@ -7126,9 +7126,9 @@ export type KiloNotificationsResponses = {
   }>
 }
 
-export type KiloNotificationsResponse = KiloNotificationsResponses[keyof KiloNotificationsResponses]
+export type HuimaNotificationsResponse = HuimaNotificationsResponses[keyof HuimaNotificationsResponses]
 
-export type KiloCloudSessionGetData = {
+export type HuimaCloudSessionGetData = {
   body?: never
   path: {
     id: string
@@ -7137,26 +7137,26 @@ export type KiloCloudSessionGetData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/cloud/session/{id}"
+  url: "/huima/cloud/session/{id}"
 }
 
-export type KiloCloudSessionGetErrors = {
+export type HuimaCloudSessionGetErrors = {
   /**
    * Not found
    */
   404: NotFoundError
 }
 
-export type KiloCloudSessionGetError = KiloCloudSessionGetErrors[keyof KiloCloudSessionGetErrors]
+export type HuimaCloudSessionGetError = HuimaCloudSessionGetErrors[keyof HuimaCloudSessionGetErrors]
 
-export type KiloCloudSessionGetResponses = {
+export type HuimaCloudSessionGetResponses = {
   /**
    * Cloud session data
    */
   200: unknown
 }
 
-export type KiloCloudSessionImportData = {
+export type HuimaCloudSessionImportData = {
   body?: {
     sessionId: string
   }
@@ -7165,10 +7165,10 @@ export type KiloCloudSessionImportData = {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/cloud/session/import"
+  url: "/huima/cloud/session/import"
 }
 
-export type KiloCloudSessionImportErrors = {
+export type HuimaCloudSessionImportErrors = {
   /**
    * Bad request
    */
@@ -7179,26 +7179,26 @@ export type KiloCloudSessionImportErrors = {
   404: NotFoundError
 }
 
-export type KiloCloudSessionImportError = KiloCloudSessionImportErrors[keyof KiloCloudSessionImportErrors]
+export type HuimaCloudSessionImportError = HuimaCloudSessionImportErrors[keyof HuimaCloudSessionImportErrors]
 
-export type KiloCloudSessionImportResponses = {
+export type HuimaCloudSessionImportResponses = {
   /**
    * Imported session info
    */
   200: unknown
 }
 
-export type KiloClawStatusData = {
+export type HuimaClawStatusData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/claw/status"
+  url: "/huima/claw/status"
 }
 
-export type KiloClawStatusResponses = {
+export type HuimaClawStatusResponses = {
   /**
    * Instance status
    */
@@ -7219,19 +7219,19 @@ export type KiloClawStatusResponses = {
   }
 }
 
-export type KiloClawStatusResponse = KiloClawStatusResponses[keyof KiloClawStatusResponses]
+export type HuimaClawStatusResponse = HuimaClawStatusResponses[keyof HuimaClawStatusResponses]
 
-export type KiloClawChatCredentialsData = {
+export type HuimaClawChatCredentialsData = {
   body?: never
   path?: never
   query?: {
     directory?: string
     workspace?: string
   }
-  url: "/kilo/claw/chat-credentials"
+  url: "/huima/claw/chat-credentials"
 }
 
-export type KiloClawChatCredentialsResponses = {
+export type HuimaClawChatCredentialsResponses = {
   /**
    * Stream Chat credentials or null
    */
@@ -7243,9 +7243,9 @@ export type KiloClawChatCredentialsResponses = {
   } | null
 }
 
-export type KiloClawChatCredentialsResponse = KiloClawChatCredentialsResponses[keyof KiloClawChatCredentialsResponses]
+export type HuimaClawChatCredentialsResponse = HuimaClawChatCredentialsResponses[keyof HuimaClawChatCredentialsResponses]
 
-export type KiloCloudSessionsData = {
+export type HuimaCloudSessionsData = {
   body?: never
   path?: never
   query?: {
@@ -7255,19 +7255,19 @@ export type KiloCloudSessionsData = {
     limit?: number
     gitUrl?: string
   }
-  url: "/kilo/cloud-sessions"
+  url: "/huima/cloud-sessions"
 }
 
-export type KiloCloudSessionsErrors = {
+export type HuimaCloudSessionsErrors = {
   /**
    * Bad request
    */
   400: BadRequestError
 }
 
-export type KiloCloudSessionsError = KiloCloudSessionsErrors[keyof KiloCloudSessionsErrors]
+export type HuimaCloudSessionsError = HuimaCloudSessionsErrors[keyof HuimaCloudSessionsErrors]
 
-export type KiloCloudSessionsResponses = {
+export type HuimaCloudSessionsResponses = {
   /**
    * Cloud sessions list
    */
@@ -7283,4 +7283,4 @@ export type KiloCloudSessionsResponses = {
   }
 }
 
-export type KiloCloudSessionsResponse = KiloCloudSessionsResponses[keyof KiloCloudSessionsResponses]
+export type HuimaCloudSessionsResponse = HuimaCloudSessionsResponses[keyof HuimaCloudSessionsResponses]

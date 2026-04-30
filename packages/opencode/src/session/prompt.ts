@@ -1,19 +1,19 @@
 import path from "path"
 import os from "os"
 import fs from "fs/promises"
-import { KiloSessionPrompt } from "@/kilocode/session/prompt" // kilocode_change
-import { KiloSessionPromptQueue } from "@/kilocode/session/prompt-queue" // kilocode_change
-import { KiloSession } from "@/kilocode/session" // kilocode_change
-import { KiloCostPropagation } from "@/kilocode/session/cost-propagation" // kilocode_change
-import { Suggestion } from "@/kilocode/suggestion" // kilocode_change
-import { Question } from "@/question" // kilocode_change
+import { HuimaSessionPrompt } from "@/huimacode/session/prompt" // huimacode_change
+import { HuimaSessionPromptQueue } from "@/huimacode/session/prompt-queue" // huimacode_change
+import { HuimaSession } from "@/huimacode/session" // huimacode_change
+import { HuimaCostPropagation } from "@/huimacode/session/cost-propagation" // huimacode_change
+import { Suggestion } from "@/huimacode/suggestion" // huimacode_change
+import { Question } from "@/question" // huimacode_change
 import z from "zod"
 import * as EffectZod from "@/util/effect-zod"
 import { SessionID, MessageID, PartID } from "./schema"
 import { MessageV2 } from "./message-v2"
 import { Log } from "../util"
 import { SessionRevert } from "./revert"
-import { makeRuntime } from "@/effect/run-service" // kilocode_change
+import { makeRuntime } from "@/effect/run-service" // huimacode_change
 import * as Session from "./session"
 import { Agent } from "../agent/agent"
 import { Provider } from "../provider"
@@ -73,8 +73,8 @@ IMPORTANT:
 
 const STRUCTURED_OUTPUT_SYSTEM_PROMPT = `IMPORTANT: The user has requested structured output. You MUST use the StructuredOutput tool to provide your final response. Do NOT respond with plain text - you MUST call the StructuredOutput tool with your answer formatted according to the schema.`
 
-// kilocode_change
-export const shouldAskPlanFollowup = KiloSessionPrompt.shouldAskPlanFollowup
+// huimacode_change
+export const shouldAskPlanFollowup = HuimaSessionPrompt.shouldAskPlanFollowup
 
 const log = Log.create({ service: "session.prompt" })
 const elog = EffectLogger.create({ service: "session.prompt" })
@@ -130,8 +130,8 @@ export const layer = Layer.effect(
 
     const cancel = Effect.fn("SessionPrompt.cancel")(function* (sessionID: SessionID) {
       yield* elog.info("cancel", { sessionID })
-      yield* KiloSessionPromptQueue.cancel(sessionID) // kilocode_change - drop queued follow-up loops on abort
-      KiloSessionPrompt.abortPlanFollowup(sessionID) // kilocode_change - abort pending plan-followup handover work
+      yield* HuimaSessionPromptQueue.cancel(sessionID) // huimacode_change - drop queued follow-up loops on abort
+      HuimaSessionPrompt.abortPlanFollowup(sessionID) // huimacode_change - abort pending plan-followup handover work
       yield* state.cancel(sessionID)
     })
 
@@ -239,21 +239,21 @@ export const layer = Layer.effect(
       const userMessage = input.messages.findLast((msg) => msg.info.role === "user")
       if (!userMessage) return input.messages
 
-      if (!Flag.KILO_EXPERIMENTAL_PLAN_MODE) {
-        // kilocode_change start - inject plan file path so agent writes to .kilo/plans/
+      if (!Flag.HUIMA_EXPERIMENTAL_PLAN_MODE) {
+        // huimacode_change start - inject plan file path so agent writes to .huima/plans/
         yield* Effect.promise(() =>
-          KiloSessionPrompt.insertPlanReminders({ agent: input.agent, session: input.session, userMessage }),
+          HuimaSessionPrompt.insertPlanReminders({ agent: input.agent, session: input.session, userMessage }),
         )
-        // kilocode_change end
+        // huimacode_change end
         const wasPlan = input.messages.some((msg) => msg.info.role === "assistant" && msg.info.agent === "plan")
         if (wasPlan && input.agent.name === "code") {
-          // kilocode_change - renamed from "build" to "code"
+          // huimacode_change - renamed from "build" to "code"
           userMessage.parts.push({
             id: PartID.ascending(),
             messageID: userMessage.info.id,
             sessionID: userMessage.info.sessionID,
             type: "text",
-            text: CODE_SWITCH, // kilocode_change - renamed from BUILD_SWITCH to CODE_SWITCH
+            text: CODE_SWITCH, // huimacode_change - renamed from BUILD_SWITCH to CODE_SWITCH
             synthetic: true,
           })
         }
@@ -269,7 +269,7 @@ export const layer = Layer.effect(
           messageID: userMessage.info.id,
           sessionID: userMessage.info.sessionID,
           type: "text",
-          text: `${CODE_SWITCH}\n\nA plan file exists at ${plan}. You should execute on the plan defined within it`, // kilocode_change - renamed from BUILD_SWITCH to CODE_SWITCH
+          text: `${CODE_SWITCH}\n\nA plan file exists at ${plan}. You should execute on the plan defined within it`, // huimacode_change - renamed from BUILD_SWITCH to CODE_SWITCH
           synthetic: true,
         })
         userMessage.parts.push(part)
@@ -404,13 +404,13 @@ NOTE: At any point in time through this workflow you should feel free to ask the
               ...req,
               sessionID: input.session.id,
               tool: { messageID: input.processor.message.id, callID: options.toolCallId },
-              // kilocode_change start - reapply Ask/Plan mode guards after session permissions
+              // huimacode_change start - reapply Ask/Plan mode guards after session permissions
               ruleset: Permission.merge(
                 input.agent.permission,
-                KiloSessionPrompt.guardPermissions({ agent: input.agent, session: input.session }),
+                HuimaSessionPrompt.guardPermissions({ agent: input.agent, session: input.session }),
               ),
-              hardRuleset: KiloSessionPrompt.hardPermissions({ agent: input.agent }),
-              // kilocode_change end
+              hardRuleset: HuimaSessionPrompt.hardPermissions({ agent: input.agent }),
+              // huimacode_change end
             })
             .pipe(Effect.orDie),
       })
@@ -608,12 +608,12 @@ NOTE: At any point in time through this workflow you should feel free to ask the
 
       let error: Error | undefined
       const taskAbort = new AbortController()
-      // kilocode_change start - shared reader for the child session id written by task.ts ctx.metadata (#6321)
+      // huimacode_change start - shared reader for the child session id written by task.ts ctx.metadata (#6321)
       const childID = () => {
         const meta = part.state.status !== "pending" ? part.state.metadata : undefined
         return (meta as { sessionId?: string } | undefined)?.sessionId
       }
-      // kilocode_change end
+      // huimacode_change end
       const result = yield* taskTool
         .execute(taskArgs, {
           agent: task.agent,
@@ -635,14 +635,14 @@ NOTE: At any point in time through this workflow you should feel free to ask the
             permission
               .ask({
                 ...req,
-                // kilocode_change start - reapply Ask/Plan subagent guards after session permissions
+                // huimacode_change start - reapply Ask/Plan subagent guards after session permissions
                 sessionID,
                 ruleset: Permission.merge(
                   taskAgent.permission,
-                  KiloSessionPrompt.guardPermissions({ agent: taskAgent, session }),
+                  HuimaSessionPrompt.guardPermissions({ agent: taskAgent, session }),
                 ),
-                hardRuleset: KiloSessionPrompt.hardPermissions({ agent: taskAgent }),
-                // kilocode_change end
+                hardRuleset: HuimaSessionPrompt.hardPermissions({ agent: taskAgent }),
+                // huimacode_change end
               })
               .pipe(Effect.orDie),
         })
@@ -658,12 +658,12 @@ NOTE: At any point in time through this workflow you should feel free to ask the
               taskAbort.abort()
               assistantMessage.finish = "tool-calls"
               assistantMessage.time.completed = Date.now()
-              // kilocode_change start - propagate partial subagent cost on cancel (#6321)
+              // huimacode_change start - propagate partial subagent cost on cancel (#6321)
               const cid = childID()
               if (cid) {
-                assistantMessage.cost = yield* KiloCostPropagation.childCost(sessions, SessionID.make(cid))
+                assistantMessage.cost = yield* HuimaCostPropagation.childCost(sessions, SessionID.make(cid))
               }
-              // kilocode_change end
+              // huimacode_change end
               yield* sessions.updateMessage(assistantMessage)
               if (part.state.status === "running") {
                 yield* sessions.updatePart({
@@ -696,12 +696,12 @@ NOTE: At any point in time through this workflow you should feel free to ask the
 
       assistantMessage.finish = "tool-calls"
       assistantMessage.time.completed = Date.now()
-      // kilocode_change start - include subagent total cost on the wrapper message (#6321)
+      // huimacode_change start - include subagent total cost on the wrapper message (#6321)
       const cid = result?.metadata?.sessionId ?? childID()
       if (cid) {
-        assistantMessage.cost = yield* KiloCostPropagation.childCost(sessions, SessionID.make(cid))
+        assistantMessage.cost = yield* HuimaCostPropagation.childCost(sessions, SessionID.make(cid))
       }
-      // kilocode_change end
+      // huimacode_change end
       yield* sessions.updateMessage(assistantMessage)
 
       if (result && part.state.status === "running") {
@@ -744,7 +744,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
         time: { created: Date.now() },
         agent: lastUser.agent,
         model: lastUser.model,
-        editorContext: lastUser.editorContext, // kilocode_change — preserve editor context
+        editorContext: lastUser.editorContext, // huimacode_change — preserve editor context
       }
       yield* sessions.updateMessage(summaryUserMsg)
       yield* sessions.updatePart({
@@ -995,7 +995,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
         },
         system: input.system,
         format: input.format,
-        editorContext: input.editorContext, // kilocode_change
+        editorContext: input.editorContext, // huimacode_change
       }
 
       yield* Effect.addFinalizer(() => instruction.clear(info.id))
@@ -1188,7 +1188,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
 
               if (part.mime === "application/x-directory") {
                 const args = { filePath: filepath }
-                const exit = yield* execRead(args, { includeDirectoryFiles: true }).pipe(Effect.exit) // kilocode_change inline folder files
+                const exit = yield* execRead(args, { includeDirectoryFiles: true }).pipe(Effect.exit) // huimacode_change inline folder files
                 if (Exit.isFailure(exit)) {
                   const error = Cause.squash(exit.cause)
                   log.error("failed to read directory", { error })
@@ -1322,7 +1322,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
       function* (input: PromptInput) {
         const session = yield* sessions.get(input.sessionID)
         yield* revert.cleanup(session)
-        // kilocode_change start - persist queued prompts immediately while serializing each follow-up loop
+        // huimacode_change start - persist queued prompts immediately while serializing each follow-up loop
         const message = yield* createUserMessage(input)
         yield* sessions.touch(input.sessionID)
 
@@ -1335,7 +1335,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
           yield* sessions.setPermission({ sessionID: session.id, permission: permissions })
         }
 
-        // kilocode_change start — unblock tools waiting on user input so any in-flight
+        // huimacode_change start — unblock tools waiting on user input so any in-flight
         // handle.process can return. Adding a new user message is the signal that any
         // pending tool prompt is superseded, so we dismiss even on the noReply path.
         // Critically we never cancel the in-flight fiber here — that would abort the
@@ -1346,19 +1346,19 @@ NOTE: At any point in time through this workflow you should feel free to ask the
         yield* Effect.promise(() => Suggestion.dismissAll(input.sessionID))
         yield* Effect.promise(() => Question.dismissAll(input.sessionID))
         if (input.noReply === true) return message
-        return yield* KiloSessionPromptQueue.enqueue(
+        return yield* HuimaSessionPromptQueue.enqueue(
           input.sessionID,
           message.info.id,
           loop({ sessionID: input.sessionID }),
           lastAssistant(input.sessionID),
         )
-        // kilocode_change end
+        // huimacode_change end
       },
     )
-    // kilocode_change end
+    // huimacode_change end
 
     const lastAssistant = Effect.fnUntraced(function* (sessionID: SessionID) {
-      // kilocode_change start - retry when cancel races before shellImpl writes messages
+      // huimacode_change start - retry when cancel races before shellImpl writes messages
       for (let attempt = 0; attempt < 10; attempt++) {
         const match = yield* sessions.findMessage(sessionID, (m) => m.info.role !== "user")
         if (Option.isSome(match)) return match.value
@@ -1366,19 +1366,19 @@ NOTE: At any point in time through this workflow you should feel free to ask the
         if (msgs.length > 0) return msgs[0]
         yield* Effect.sleep("50 millis")
       }
-      // kilocode_change end
+      // huimacode_change end
       throw new Error("Impossible")
     })
 
-    // kilocode_change — mutable close-reason per session, set by runLoop and read by loop
-    const closeReasons = new Map<string, KiloSession.CloseReason>()
+    // huimacode_change — mutable close-reason per session, set by runLoop and read by loop
+    const closeReasons = new Map<string, HuimaSession.CloseReason>()
 
     const runLoop: (sessionID: SessionID) => Effect.Effect<MessageV2.WithParts> = Effect.fn("SessionPrompt.run")(
       function* (sessionID: SessionID) {
-        // kilocode_change — cache environment details per turn (prompt caching)
-        const envCache: KiloSessionPrompt.EnvCache = {}
-        closeReasons.delete(sessionID) // kilocode_change
-        let compactionAttempts = 0 // kilocode_change - cap compaction attempts per turn to avoid infinite loops
+        // huimacode_change — cache environment details per turn (prompt caching)
+        const envCache: HuimaSessionPrompt.EnvCache = {}
+        closeReasons.delete(sessionID) // huimacode_change
+        let compactionAttempts = 0 // huimacode_change - cap compaction attempts per turn to avoid infinite loops
         const ctx = yield* InstanceState.context
         const slog = elog.with({ sessionID })
         let structured: unknown | undefined
@@ -1390,8 +1390,8 @@ NOTE: At any point in time through this workflow you should feel free to ask the
           yield* slog.info("loop", { step })
 
           let msgs = yield* MessageV2.filterCompactedEffect(sessionID)
-          msgs = KiloSessionPromptQueue.scope(sessionID, msgs) // kilocode_change - hide later queued prompts
-          msgs = KiloSessionPrompt.trimBeforeLastSummary(msgs) // kilocode_change - trim on any completed summary (e.g. manual /compact against a text user)
+          msgs = HuimaSessionPromptQueue.scope(sessionID, msgs) // huimacode_change - hide later queued prompts
+          msgs = HuimaSessionPrompt.trimBeforeLastSummary(msgs) // huimacode_change - trim on any completed summary (e.g. manual /compact against a text user)
 
           let lastUser: MessageV2.User | undefined
           let lastAssistant: MessageV2.Assistant | undefined
@@ -1412,45 +1412,45 @@ NOTE: At any point in time through this workflow you should feel free to ask the
           const lastAssistantMsg = msgs.findLast(
             (msg) => msg.info.role === "assistant" && msg.info.id === lastAssistant?.id,
           )
-          // kilocode_change start - keep provider-executed tools from forcing a re-loop
+          // huimacode_change start - keep provider-executed tools from forcing a re-loop
           // Some providers return "stop" even when the assistant message contains tool calls.
           // Keep the loop running so tool results can be sent back to the model.
           // Skip provider-executed tool parts — those were fully handled within the
           // provider's stream (e.g. DWS Agent Platform) and don't need a re-loop.
           const hasToolCalls =
             lastAssistantMsg?.parts.some((part) => part.type === "tool" && !part.metadata?.providerExecuted) ?? false
-          // kilocode_change end
+          // huimacode_change end
 
-          // kilocode_change start - plan_exit is a hard stop before another model call
+          // huimacode_change start - plan_exit is a hard stop before another model call
           if (
             lastAssistant?.finish &&
             hasToolCalls &&
             lastAssistant.parentID === lastUser.id &&
             lastUser.id < lastAssistant.id &&
-            KiloSessionPrompt.shouldAskPlanFollowup({ messages: msgs, abort: AbortSignal.any([]) })
+            HuimaSessionPrompt.shouldAskPlanFollowup({ messages: msgs, abort: AbortSignal.any([]) })
           ) {
             const action = yield* Effect.promise((signal) =>
-              KiloSessionPrompt.askPlanFollowup({ sessionID, messages: msgs, abort: signal }),
+              HuimaSessionPrompt.askPlanFollowup({ sessionID, messages: msgs, abort: signal }),
             )
             if (action === "continue") continue
             yield* slog.info("exiting loop")
             break
           }
-          // kilocode_change end
+          // huimacode_change end
 
           if (
             lastAssistant?.finish &&
             !["tool-calls"].includes(lastAssistant.finish) &&
             !hasToolCalls &&
-            lastAssistant.parentID === lastUser.id && // kilocode_change - unrelated later assistants do not answer this turn
+            lastAssistant.parentID === lastUser.id && // huimacode_change - unrelated later assistants do not answer this turn
             lastUser.id < lastAssistant.id
           ) {
-            // kilocode_change start - ask follow-up when plan_exit tool was called
+            // huimacode_change start - ask follow-up when plan_exit tool was called
             const action = yield* Effect.promise((signal) =>
-              KiloSessionPrompt.askPlanFollowup({ sessionID, messages: msgs, abort: signal }),
+              HuimaSessionPrompt.askPlanFollowup({ sessionID, messages: msgs, abort: signal }),
             )
             if (action === "continue") continue
-            // kilocode_change end
+            // huimacode_change end
             yield* slog.info("exiting loop")
             break
           }
@@ -1480,13 +1480,13 @@ NOTE: At any point in time through this workflow you should feel free to ask the
               auto: task.auto,
               overflow: task.overflow,
             })
-            // kilocode_change start - compaction.process only returns "stop" after
+            // huimacode_change start - compaction.process only returns "stop" after
             // setting ContextOverflowError on the summary message; surface as turn error
             if (result === "stop") {
               closeReasons.set(sessionID, "error")
               break
             }
-            // kilocode_change end
+            // huimacode_change end
             continue
           }
 
@@ -1495,8 +1495,8 @@ NOTE: At any point in time through this workflow you should feel free to ask the
             lastFinished.summary !== true &&
             (yield* compaction.isOverflow({ tokens: lastFinished.tokens, model }))
           ) {
-            // kilocode_change start
-            const guard = KiloSessionPrompt.guardCompactionAttempt({
+            // huimacode_change start
+            const guard = HuimaSessionPrompt.guardCompactionAttempt({
               sessionID,
               attempts: compactionAttempts,
               closeReasons,
@@ -1510,7 +1510,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
               break
             }
             compactionAttempts++
-            // kilocode_change end
+            // huimacode_change end
             yield* compaction.create({ sessionID, agent: lastUser.agent, model: lastUser.model, auto: true })
             continue
           }
@@ -1595,28 +1595,28 @@ NOTE: At any point in time through this workflow you should feel free to ask the
 
             yield* plugin.trigger("experimental.chat.messages.transform", {}, { messages: msgs })
 
-            // kilocode_change start — ephemeral context injection + post-summary
+            // huimacode_change start — ephemeral context injection + post-summary
             // media strip (keeps outgoing body under the gateway body-size limit
             // even when filterCompacted couldn't trim the pre-summary history).
-            KiloSessionPrompt.injectEditorContext({ msgs, lastUser, sessionID, cache: envCache })
-            msgs = KiloSessionPrompt.maybeStripHistoricalMedia(msgs)
-            // kilocode_change end
+            HuimaSessionPrompt.injectEditorContext({ msgs, lastUser, sessionID, cache: envCache })
+            msgs = HuimaSessionPrompt.maybeStripHistoricalMedia(msgs)
+            // huimacode_change end
 
             const [skills, env, instructions, modelMsgs] = yield* Effect.all([
               sys.skills(agent),
-              Effect.sync(() => sys.environment(model, lastUser.editorContext)), // kilocode_change
+              Effect.sync(() => sys.environment(model, lastUser.editorContext)), // huimacode_change
               instruction.system().pipe(Effect.orDie),
               MessageV2.toModelMessagesEffect(msgs, model),
             ])
             const system = [...env, ...(skills ? [skills] : []), ...instructions]
             const format = lastUser.format ?? { type: "text" as const }
-            if (format.type === "json_schema") system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT) // kilocode_change
-            const result = yield* handle.process({ // kilocode_change
-              // kilocode_change start - keep Ask/Plan tool filtering hardened against session allows
+            if (format.type === "json_schema") system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT) // huimacode_change
+            const result = yield* handle.process({ // huimacode_change
+              // huimacode_change start - keep Ask/Plan tool filtering hardened against session allows
               user: lastUser,
               agent,
-              permission: KiloSessionPrompt.guardPermissions({ agent, session }),
-              // kilocode_change end
+              permission: HuimaSessionPrompt.guardPermissions({ agent, session }),
+              // huimacode_change end
               sessionID,
               parentSessionID: session.parentID,
               system,
@@ -1645,15 +1645,15 @@ NOTE: At any point in time through this workflow you should feel free to ask the
               }
             }
 
-            // kilocode_change start
+            // huimacode_change start
             if (result === "stop") {
               if (handle.message.error) closeReasons.set(sessionID, "error")
               return "break" as const
             }
-            // kilocode_change end
+            // huimacode_change end
             if (result === "compact") {
-              // kilocode_change start
-              const guard = KiloSessionPrompt.guardCompactionAttempt({
+              // huimacode_change start
+              const guard = HuimaSessionPrompt.guardCompactionAttempt({
                 sessionID,
                 attempts: compactionAttempts,
                 closeReasons,
@@ -1665,7 +1665,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
                 return "break" as const
               }
               compactionAttempts++
-              // kilocode_change end
+              // huimacode_change end
               yield* compaction.create({
                 sessionID,
                 agent: lastUser.agent,
@@ -1674,15 +1674,15 @@ NOTE: At any point in time through this workflow you should feel free to ask the
                 overflow: !handle.message.finish,
               })
             }
-            // kilocode_change start — break out so a newer queued prompt can take over
+            // huimacode_change start — break out so a newer queued prompt can take over
             // instead of starting another LLM step for the now-superseded turn. The
             // current handle.process has fully drained (tokens + inline tool calls) by
             // the time we get here, so nothing is cut off.
-            if (KiloSessionPromptQueue.hasFollowup(sessionID)) {
+            if (HuimaSessionPromptQueue.hasFollowup(sessionID)) {
               closeReasons.set(sessionID, "interrupted")
               return "break" as const
             }
-            // kilocode_change end
+            // huimacode_change end
             return "continue" as const
           }).pipe(Effect.ensuring(instruction.clear(handle.message.id)))
           if (outcome === "break") break
@@ -1697,14 +1697,14 @@ NOTE: At any point in time through this workflow you should feel free to ask the
     const loop: (input: LoopInput) => Effect.Effect<MessageV2.WithParts> = Effect.fn("SessionPrompt.loop")(function* (
       input: LoopInput,
     ) {
-      // kilocode_change start
-      yield* bus.publish(KiloSession.Event.TurnOpen, { sessionID: input.sessionID })
+      // huimacode_change start
+      yield* bus.publish(HuimaSession.Event.TurnOpen, { sessionID: input.sessionID })
       return yield* Effect.onExit(
         state.ensureRunning(input.sessionID, lastAssistant(input.sessionID), runLoop(input.sessionID)),
         Effect.fnUntraced(function* (exit) {
-          yield* bus.publish(KiloSession.Event.TurnClose, {
+          yield* bus.publish(HuimaSession.Event.TurnClose, {
             sessionID: input.sessionID,
-            reason: KiloSessionPrompt.resolveCloseReason({
+            reason: HuimaSessionPrompt.resolveCloseReason({
               sessionID: input.sessionID,
               closeReasons,
               exit,
@@ -1712,7 +1712,7 @@ NOTE: At any point in time through this workflow you should feel free to ask the
           })
         }),
       )
-      // kilocode_change end
+      // huimacode_change end
     })
 
     const shell: (input: ShellInput) => Effect.Effect<MessageV2.WithParts> = Effect.fn("SessionPrompt.shell")(
@@ -1896,9 +1896,9 @@ export const PromptInput = Schema.Struct({
   format: Schema.optional(MessageV2.Format),
   system: Schema.optional(Schema.String),
   variant: Schema.optional(Schema.String),
-  // kilocode_change start - reuse shared editor context schema
+  // huimacode_change start - reuse shared editor context schema
   editorContext: Schema.optional(MessageV2.EditorContext),
-  // kilocode_change end
+  // huimacode_change end
   parts: Schema.Array(
     Schema.Union([
       MessageV2.TextPartInput,
@@ -1999,11 +1999,11 @@ const argsRegex = /(?:\[Image\s+\d+\]|"[^"]*"|'[^']*'|[^\s"']+)/gi
 const placeholderRegex = /\$(\d+)/g
 const quoteTrimRegex = /^["']|["']$/g
 
-// kilocode_change start - legacy promise helpers for Kilo callsites
+// huimacode_change start - legacy promise helpers for Huima callsites
 const { runPromise } = makeRuntime(Service, defaultLayer)
 export const prompt = (input: PromptInput) => runPromise((svc) => svc.prompt(input))
 export const loop = (input: LoopInput) => runPromise((svc) => svc.loop(input))
 export const cancel = (sessionID: SessionID) => runPromise((svc) => svc.cancel(sessionID))
-// kilocode_change end
+// huimacode_change end
 
 export * as SessionPrompt from "./prompt"

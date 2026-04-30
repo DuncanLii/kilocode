@@ -28,12 +28,12 @@ const getTuiConfig = async (directory: string) =>
   )
 
 afterEach(async () => {
-  delete process.env.KILO_CONFIG
-  delete process.env.KILO_TUI_CONFIG
-  // kilocode_change start
-  await fs.rm(path.join(Global.Path.config, "kilo.json"), { force: true }).catch(() => {})
-  await fs.rm(path.join(Global.Path.config, "kilo.jsonc"), { force: true }).catch(() => {})
-  // kilocode_change end
+  delete process.env.HUIMA_CONFIG
+  delete process.env.HUIMA_TUI_CONFIG
+  // huimacode_change start
+  await fs.rm(path.join(Global.Path.config, "huima.json"), { force: true }).catch(() => {})
+  await fs.rm(path.join(Global.Path.config, "huima.jsonc"), { force: true }).catch(() => {})
+  // huimacode_change end
   await fs.rm(path.join(Global.Path.config, "tui.json"), { force: true }).catch(() => {})
   await fs.rm(path.join(Global.Path.config, "tui.jsonc"), { force: true }).catch(() => {})
   await clear(true)
@@ -42,11 +42,11 @@ afterEach(async () => {
 test("keeps server and tui plugin merge semantics aligned", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
-      const local = path.join(dir, ".kilo") // kilocode_change
+      const local = path.join(dir, ".huima") // huimacode_change
       await fs.mkdir(local, { recursive: true })
 
       await Bun.write(
-        path.join(Global.Path.config, "kilo.json"), // kilocode_change
+        path.join(Global.Path.config, "huima.json"), // huimacode_change
         JSON.stringify(
           {
             plugin: [["shared-plugin@1.0.0", { source: "global" }], "global-only@1.0.0"],
@@ -67,7 +67,7 @@ test("keeps server and tui plugin merge semantics aligned", async () => {
       )
 
       await Bun.write(
-        path.join(local, "kilo.json"), // kilocode_change
+        path.join(local, "huima.json"), // huimacode_change
         JSON.stringify(
           {
             plugin: [["shared-plugin@2.0.0", { source: "local" }], "local-only@1.0.0"],
@@ -115,9 +115,9 @@ test("loads tui config with the same precedence order as server config paths", a
     init: async (dir) => {
       await Bun.write(path.join(Global.Path.config, "tui.json"), JSON.stringify({ theme: "global" }, null, 2))
       await Bun.write(path.join(dir, "tui.json"), JSON.stringify({ theme: "project" }, null, 2))
-      await fs.mkdir(path.join(dir, ".kilo"), { recursive: true }) // kilocode_change
+      await fs.mkdir(path.join(dir, ".huima"), { recursive: true }) // huimacode_change
       await Bun.write(
-        path.join(dir, ".kilo", "tui.json"), // kilocode_change
+        path.join(dir, ".huima", "tui.json"), // huimacode_change
         JSON.stringify({ theme: "local", diff_style: "stacked" }, null, 2),
       )
     },
@@ -128,11 +128,11 @@ test("loads tui config with the same precedence order as server config paths", a
   expect(config.diff_style).toBe("stacked")
 })
 
-test("migrates tui-specific keys from kilo.json when tui.json does not exist", async () => {
+test("migrates tui-specific keys from huima.json when tui.json does not exist", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(
-        path.join(dir, "kilo.json"),
+        path.join(dir, "huima.json"),
         JSON.stringify(
           {
             theme: "migrated-theme",
@@ -155,11 +155,11 @@ test("migrates tui-specific keys from kilo.json when tui.json does not exist", a
     theme: "migrated-theme",
     scroll_speed: 5,
   })
-  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "kilo.json"))) // kilocode_change
+  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "huima.json"))) // huimacode_change
   expect(server.theme).toBeUndefined()
   expect(server.keybinds).toBeUndefined()
   expect(server.tui).toBeUndefined()
-  expect(await Filesystem.exists(path.join(tmp.path, "kilo.json.tui-migration.bak"))).toBe(true) // kilocode_change
+  expect(await Filesystem.exists(path.join(tmp.path, "huima.json.tui-migration.bak"))).toBe(true) // huimacode_change
   expect(await Filesystem.exists(path.join(tmp.path, "tui.json"))).toBe(true)
 })
 
@@ -168,7 +168,7 @@ test("migrates project legacy tui keys even when global tui.json already exists"
     init: async (dir) => {
       await Bun.write(path.join(Global.Path.config, "tui.json"), JSON.stringify({ theme: "global" }, null, 2))
       await Bun.write(
-        path.join(dir, "kilo.json"),
+        path.join(dir, "huima.json"),
         JSON.stringify(
           {
             theme: "project-migrated",
@@ -186,7 +186,7 @@ test("migrates project legacy tui keys even when global tui.json already exists"
   expect(config.scroll_speed).toBe(2)
   expect(await Filesystem.exists(path.join(tmp.path, "tui.json"))).toBe(true)
 
-  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "kilo.json")))
+  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "huima.json")))
   expect(server.theme).toBeUndefined()
   expect(server.tui).toBeUndefined()
 })
@@ -195,7 +195,7 @@ test("drops unknown legacy tui keys during migration", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(
-        path.join(dir, "kilo.json"),
+        path.join(dir, "huima.json"),
         JSON.stringify(
           {
             theme: "migrated-theme",
@@ -218,11 +218,11 @@ test("drops unknown legacy tui keys during migration", async () => {
   expect(migrated.foo).toBeUndefined()
 })
 
-test("skips migration when kilo.jsonc is syntactically invalid", async () => {
+test("skips migration when huima.jsonc is syntactically invalid", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(
-        path.join(dir, "kilo.jsonc"),
+        path.join(dir, "huima.jsonc"),
         `{
   "theme": "broken-theme",
   "tui": { "scroll_speed": 2 }
@@ -236,8 +236,8 @@ test("skips migration when kilo.jsonc is syntactically invalid", async () => {
   expect(config.theme).toBeUndefined()
   expect(config.scroll_speed).toBeUndefined()
   expect(await Filesystem.exists(path.join(tmp.path, "tui.json"))).toBe(false)
-  expect(await Filesystem.exists(path.join(tmp.path, "kilo.jsonc.tui-migration.bak"))).toBe(false) // kilocode_change
-  const source = await Filesystem.readText(path.join(tmp.path, "kilo.jsonc")) // kilocode_change
+  expect(await Filesystem.exists(path.join(tmp.path, "huima.jsonc.tui-migration.bak"))).toBe(false) // huimacode_change
+  const source = await Filesystem.readText(path.join(tmp.path, "huima.jsonc")) // huimacode_change
   expect(source).toContain('"theme": "broken-theme"')
   expect(source).toContain('"tui": { "scroll_speed": 2 }')
 })
@@ -245,7 +245,7 @@ test("skips migration when kilo.jsonc is syntactically invalid", async () => {
 test("skips migration when tui.json already exists", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
-      await Bun.write(path.join(dir, "kilo.json"), JSON.stringify({ theme: "legacy" }, null, 2))
+      await Bun.write(path.join(dir, "huima.json"), JSON.stringify({ theme: "legacy" }, null, 2))
       await Bun.write(path.join(dir, "tui.json"), JSON.stringify({ diff_style: "stacked" }, null, 2))
     },
   })
@@ -254,19 +254,19 @@ test("skips migration when tui.json already exists", async () => {
   expect(config.diff_style).toBe("stacked")
   expect(config.theme).toBeUndefined()
 
-  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "kilo.json"))) // kilocode_change
+  const server = JSON.parse(await Filesystem.readText(path.join(tmp.path, "huima.json"))) // huimacode_change
   expect(server.theme).toBe("legacy")
-  expect(await Filesystem.exists(path.join(tmp.path, "kilo.json.tui-migration.bak"))).toBe(false) // kilocode_change
+  expect(await Filesystem.exists(path.join(tmp.path, "huima.json.tui-migration.bak"))).toBe(false) // huimacode_change
 })
 
 test("continues loading tui config when legacy source cannot be stripped", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
-      await Bun.write(path.join(dir, "kilo.json"), JSON.stringify({ theme: "readonly-theme" }, null, 2))
+      await Bun.write(path.join(dir, "huima.json"), JSON.stringify({ theme: "readonly-theme" }, null, 2))
     },
   })
 
-  const source = path.join(tmp.path, "kilo.json")
+  const source = path.join(tmp.path, "huima.json")
   await fs.chmod(source, 0o444)
 
   try {
@@ -285,7 +285,7 @@ test("migration backup preserves JSONC comments", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(
-        path.join(dir, "kilo.jsonc"),
+        path.join(dir, "huima.jsonc"),
         `{
   // top-level comment
   "theme": "jsonc-theme",
@@ -299,22 +299,22 @@ test("migration backup preserves JSONC comments", async () => {
   })
 
   await getTuiConfig(tmp.path)
-  const backup = await Filesystem.readText(path.join(tmp.path, "kilo.jsonc.tui-migration.bak")) // kilocode_change
+  const backup = await Filesystem.readText(path.join(tmp.path, "huima.jsonc.tui-migration.bak")) // huimacode_change
   expect(backup).toContain("// top-level comment")
   expect(backup).toContain("// nested comment")
   expect(backup).toContain('"theme": "jsonc-theme"')
   expect(backup).toContain('"scroll_speed": 1.5')
 })
 
-// kilocode_change start
-test("migrates legacy tui keys across multiple kilo.json levels", async () => {
+// huimacode_change start
+test("migrates legacy tui keys across multiple huima.json levels", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       const nested = path.join(dir, "apps", "client")
       await fs.mkdir(nested, { recursive: true })
-      await Bun.write(path.join(dir, "kilo.json"), JSON.stringify({ theme: "root-theme" }, null, 2))
-      await Bun.write(path.join(nested, "kilo.json"), JSON.stringify({ theme: "nested-theme" }, null, 2))
-      // kilocode_change end
+      await Bun.write(path.join(dir, "huima.json"), JSON.stringify({ theme: "root-theme" }, null, 2))
+      await Bun.write(path.join(nested, "huima.json"), JSON.stringify({ theme: "nested-theme" }, null, 2))
+      // huimacode_change end
     },
   })
   const config = await getTuiConfig(path.join(tmp.path, "apps", "client"))
@@ -361,13 +361,13 @@ test("top-level keys in tui.json take precedence over nested tui key", async () 
   expect(config.scroll_speed).toBe(2)
 })
 
-test("project config takes precedence over KILO_TUI_CONFIG (matches KILO_CONFIG)", async () => {
+test("project config takes precedence over HUIMA_TUI_CONFIG (matches HUIMA_CONFIG)", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       await Bun.write(path.join(dir, "tui.json"), JSON.stringify({ theme: "project", diff_style: "auto" }))
       const custom = path.join(dir, "custom-tui.json")
       await Bun.write(custom, JSON.stringify({ theme: "custom", diff_style: "stacked" }))
-      process.env.KILO_TUI_CONFIG = custom
+      process.env.HUIMA_TUI_CONFIG = custom
     },
   })
 
@@ -420,12 +420,12 @@ wintest("ignores terminal suspend bindings on Windows", async () => {
   expect(config.keybinds?.input_undo).toBe("ctrl+z,ctrl+-,super+z")
 })
 
-test("KILO_TUI_CONFIG provides settings when no project config exists", async () => {
+test("HUIMA_TUI_CONFIG provides settings when no project config exists", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       const custom = path.join(dir, "custom-tui.json")
       await Bun.write(custom, JSON.stringify({ theme: "from-env", diff_style: "stacked" }))
-      process.env.KILO_TUI_CONFIG = custom
+      process.env.HUIMA_TUI_CONFIG = custom
     },
   })
   const config = await getTuiConfig(tmp.path)
@@ -433,14 +433,14 @@ test("KILO_TUI_CONFIG provides settings when no project config exists", async ()
   expect(config.diff_style).toBe("stacked")
 })
 
-test("does not derive tui path from KILO_CONFIG", async () => {
+test("does not derive tui path from HUIMA_CONFIG", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
       const customDir = path.join(dir, "custom")
       await fs.mkdir(customDir, { recursive: true })
-      await Bun.write(path.join(customDir, "kilo.json"), JSON.stringify({ model: "test/model" }))
+      await Bun.write(path.join(customDir, "huima.json"), JSON.stringify({ model: "test/model" }))
       await Bun.write(path.join(customDir, "tui.json"), JSON.stringify({ theme: "should-not-load" }))
-      process.env.KILO_CONFIG = path.join(customDir, "kilo.json") // kilocode_change
+      process.env.HUIMA_CONFIG = path.join(customDir, "huima.json") // huimacode_change
     },
   })
   const config = await getTuiConfig(tmp.path)
@@ -489,13 +489,13 @@ test("applies file substitutions when first identical token is in a commented li
   expect(config.theme).toBe("resolved-theme")
 })
 
-// kilocode_change start
-test("loads .kilo/tui.json", async () => {
+// huimacode_change start
+test("loads .huima/tui.json", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
-      await fs.mkdir(path.join(dir, ".kilo"), { recursive: true })
-      await Bun.write(path.join(dir, ".kilo", "tui.json"), JSON.stringify({ diff_style: "stacked" }, null, 2))
-      // kilocode_change end
+      await fs.mkdir(path.join(dir, ".huima"), { recursive: true })
+      await Bun.write(path.join(dir, ".huima", "tui.json"), JSON.stringify({ diff_style: "stacked" }, null, 2))
+      // huimacode_change end
     },
   })
   const config = await getTuiConfig(tmp.path)

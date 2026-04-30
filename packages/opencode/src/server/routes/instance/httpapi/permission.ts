@@ -1,15 +1,15 @@
 import { Permission } from "@/permission"
 import { PermissionID } from "@/permission/schema"
 import { Effect, Layer, Schema } from "effect"
-import { HttpApi, HttpApiBuilder, HttpApiEndpoint, HttpApiError, HttpApiGroup, OpenApi } from "effect/unstable/httpapi" // kilocode_change
+import { HttpApi, HttpApiBuilder, HttpApiEndpoint, HttpApiError, HttpApiGroup, OpenApi } from "effect/unstable/httpapi" // huimacode_change
 
 const root = "/permission"
-// kilocode_change start
+// huimacode_change start
 const SaveAlwaysRulesBody = Schema.Struct({
   approvedAlways: Schema.Array(Schema.String).pipe(Schema.optional),
   deniedAlways: Schema.Array(Schema.String).pipe(Schema.optional),
 })
-// kilocode_change end
+// huimacode_change end
 
 export const PermissionApi = HttpApi.make("permission")
   .add(
@@ -24,7 +24,7 @@ export const PermissionApi = HttpApi.make("permission")
             description: "Get all pending permission requests across all sessions.",
           }),
         ),
-        // kilocode_change start
+        // huimacode_change start
         HttpApiEndpoint.post("reply", `${root}/:requestID/reply`, {
           params: { requestID: PermissionID },
           payload: Permission.ReplyBody,
@@ -37,8 +37,8 @@ export const PermissionApi = HttpApi.make("permission")
             description: "Approve or deny a permission request from the AI assistant.",
           }),
         ),
-        // kilocode_change end
-        // kilocode_change start
+        // huimacode_change end
+        // huimacode_change start
         HttpApiEndpoint.post("saveAlwaysRules", `${root}/:requestID/always-rules`, {
           params: { requestID: PermissionID },
           payload: SaveAlwaysRulesBody,
@@ -51,7 +51,7 @@ export const PermissionApi = HttpApi.make("permission")
             description: "Save approved/denied always-rules for a pending permission request.",
           }),
         ),
-        // kilocode_change end
+        // huimacode_change end
       )
       .annotateMerge(
         OpenApi.annotations({
@@ -76,7 +76,7 @@ export const permissionHandlers = Layer.unwrap(
       return yield* svc.list()
     })
 
-    // kilocode_change start
+    // huimacode_change start
     const reply = Effect.fn("PermissionHttpApi.reply")(function* (ctx: {
       params: { requestID: PermissionID }
       payload: Permission.ReplyBody
@@ -89,9 +89,9 @@ export const permissionHandlers = Layer.unwrap(
       if (!ok) return yield* new HttpApiError.NotFound({})
       return true
     })
-    // kilocode_change end
+    // huimacode_change end
 
-    // kilocode_change start
+    // huimacode_change start
     const saveAlwaysRules = Effect.fn("PermissionHttpApi.saveAlwaysRules")(function* (ctx: {
       params: { requestID: PermissionID }
       payload: Schema.Schema.Type<typeof SaveAlwaysRulesBody>
@@ -104,10 +104,10 @@ export const permissionHandlers = Layer.unwrap(
       if (!ok) return yield* new HttpApiError.NotFound({})
       return true
     })
-    // kilocode_change end
+    // huimacode_change end
 
     return HttpApiBuilder.group(PermissionApi, "permission", (handlers) =>
-      handlers.handle("list", list).handle("reply", reply).handle("saveAlwaysRules", saveAlwaysRules), // kilocode_change
+      handlers.handle("list", list).handle("reply", reply).handle("saveAlwaysRules", saveAlwaysRules), // huimacode_change
     )
   }),
 ).pipe(Layer.provide(Permission.defaultLayer))

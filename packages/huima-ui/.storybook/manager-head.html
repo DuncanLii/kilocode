@@ -1,0 +1,11 @@
+<style>
+  /* Hide Color Scheme toolbar when huima-vscode theme is active */
+  html[data-huima-theme="huima-vscode"] [aria-label^="Color Scheme"] {
+    display: none !important;
+  }
+
+  /* Hide VS Code Theme toolbar by default and when huima theme is active */
+  html:not([data-huima-theme="huima-vscode"]) [aria-label^="VSCode Theme"] {
+    display: none !important;
+  }
+</style>

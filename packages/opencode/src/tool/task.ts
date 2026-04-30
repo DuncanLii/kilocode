@@ -6,8 +6,8 @@ import { MessageV2 } from "../session/message-v2"
 import { Agent } from "../agent/agent"
 import type { SessionPrompt } from "../session/prompt"
 import { Config } from "../config"
-import { KiloTask } from "../kilocode/tool/task" // kilocode_change
-import { KiloCostPropagation } from "../kilocode/session/cost-propagation" // kilocode_change
+import { HuimaTask } from "../huimacode/tool/task" // huimacode_change
+import { HuimaCostPropagation } from "../huimacode/session/cost-propagation" // huimacode_change
 import { Effect, Schema } from "effect"
 
 export interface TaskPromptOps {
@@ -58,18 +58,18 @@ export const TaskTool = Tool.define(
       if (!next) {
         return yield* Effect.fail(new Error(`Unknown agent type: ${params.subagent_type} is not a valid agent type`))
       }
-      // kilocode_change start — reject primary agents; only subagent/all modes allowed
-      KiloTask.validate(next, params.subagent_type)
-      // kilocode_change end
+      // huimacode_change start — reject primary agents; only subagent/all modes allowed
+      HuimaTask.validate(next, params.subagent_type)
+      // huimacode_change end
 
       const canTask = next.permission.some((rule) => rule.permission === id)
       const canTodo = next.permission.some((rule) => rule.permission === "todowrite")
 
-      // kilocode_change start — inherit edit/bash/MCP restrictions from calling agent
+      // huimacode_change start — inherit edit/bash/MCP restrictions from calling agent
       const caller = yield* agent.get(ctx.agent)
       const parent = yield* Effect.promise(() => Session.get(SessionID.make(ctx.sessionID)))
-      const rules = KiloTask.inherited({ caller, session: parent, mcp: cfg.mcp })
-      // kilocode_change end
+      const rules = HuimaTask.inherited({ caller, session: parent, mcp: cfg.mcp })
+      // huimacode_change end
 
       const taskID = params.task_id
       const session = taskID
@@ -104,31 +104,31 @@ export const TaskTool = Tool.define(
               action: "allow" as const,
               permission: item,
             })) ?? []),
-            // kilocode_change start — deny task + propagate caller restrictions
-            ...KiloTask.permissions(rules),
-            // kilocode_change end
+            // huimacode_change start — deny task + propagate caller restrictions
+            ...HuimaTask.permissions(rules),
+            // huimacode_change end
           ],
         }))
 
       const msg = yield* Effect.sync(() => MessageV2.get({ sessionID: ctx.sessionID, messageID: ctx.messageID }))
       if (msg.info.role !== "assistant") return yield* Effect.fail(new Error("Not an assistant message"))
 
-      // kilocode_change start — prefer user's CLI-saved pick for this subagent
-      const saved = yield* KiloTask.resolveModel(next.name)
+      // huimacode_change start — prefer user's CLI-saved pick for this subagent
+      const saved = yield* HuimaTask.resolveModel(next.name)
       const model = saved ??
         next.model ?? {
           modelID: msg.info.modelID,
           providerID: msg.info.providerID,
         }
       const variant = saved?.variant ?? (saved ? undefined : next.variant)
-      // kilocode_change end
+      // huimacode_change end
 
       yield* ctx.metadata({
         title: params.description,
         metadata: {
           sessionId: nextSession.id,
           model,
-          variant, // kilocode_change
+          variant, // huimacode_change
         },
       })
 
@@ -142,12 +142,12 @@ export const TaskTool = Tool.define(
       }
 
       return yield* Effect.acquireUseRelease(
-        // kilocode_change start - snapshot child cost so we propagate only the delta on resume (#6321)
+        // huimacode_change start - snapshot child cost so we propagate only the delta on resume (#6321)
         Effect.gen(function* () {
           ctx.abort.addEventListener("abort", cancel)
-          return yield* KiloCostPropagation.childCost(sessions, nextSession.id)
+          return yield* HuimaCostPropagation.childCost(sessions, nextSession.id)
         }),
-        // kilocode_change end
+        // huimacode_change end
         () =>
           Effect.gen(function* () {
             const parts = yield* ops.resolvePromptParts(params.prompt)
@@ -158,7 +158,7 @@ export const TaskTool = Tool.define(
                 modelID: model.modelID,
                 providerID: model.providerID,
               },
-              variant, // kilocode_change
+              variant, // huimacode_change
               agent: next.name,
               tools: {
                 ...(canTodo ? {} : { todowrite: false }),
@@ -173,7 +173,7 @@ export const TaskTool = Tool.define(
               metadata: {
                 sessionId: nextSession.id,
                 model,
-                variant, // kilocode_change
+                variant, // huimacode_change
               },
               output: [
                 `task_id: ${nextSession.id} (for resuming to continue this task if needed)`,
@@ -184,14 +184,14 @@ export const TaskTool = Tool.define(
               ].join("\n"),
             }
           }),
-        // kilocode_change start - propagate subagent cost delta to parent on every exit path (#6321)
+        // huimacode_change start - propagate subagent cost delta to parent on every exit path (#6321)
         (costBefore) =>
           Effect.gen(function* () {
             ctx.abort.removeEventListener("abort", cancel)
-            const costAfter = yield* KiloCostPropagation.childCost(sessions, nextSession.id)
-            yield* KiloCostPropagation.propagate(sessions, ctx.sessionID, ctx.messageID, costAfter - costBefore)
+            const costAfter = yield* HuimaCostPropagation.childCost(sessions, nextSession.id)
+            yield* HuimaCostPropagation.propagate(sessions, ctx.sessionID, ctx.messageID, costAfter - costBefore)
           }),
-        // kilocode_change end
+        // huimacode_change end
       )
     })
 

@@ -22,13 +22,13 @@ on:
         description: "Override version (optional)"
         required: false
         type: string
-      # kilocode_change start
+      # huimacode_change start
       pre_release:
         description: "Publish as pre-release (VS Code marketplace + npm rc channel)"
         required: false
         type: boolean
         default: true
-      # kilocode_change end
+      # huimacode_change end
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.version || inputs.bump }}
 
@@ -40,7 +40,7 @@ permissions:
 jobs:
   version:
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    if: github.repository == 'Kilo-Org/kilocode'
+    if: github.repository == 'Huima-Org/huimacode'
     steps:
       - uses: actions/checkout@v3
         with:
@@ -48,14 +48,14 @@ jobs:
 
       - uses: ./.github/actions/setup-bun
 
-      # kilocode_change start - install deps for version script workspace resolution
+      # huimacode_change start - install deps for version script workspace resolution
       - name: Install dependencies
         run: bun install
 
-      - name: Install Kilo
+      - name: Install Huima
         if: inputs.bump || inputs.version
-        run: bun i -g @kilocode/cli
-      # kilocode_change end
+        run: bun i -g @huimacode/cli
+      # huimacode_change end
 
       - id: version
         run: |
@@ -63,11 +63,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          KILO_BUMP: ${{ inputs.bump }}
-          KILO_VERSION: ${{ inputs.version }}
-          KILO_PRE_RELEASE: ${{ inputs.pre_release }}
-          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_ORG_ID: ${{ secrets.KILO_ORG_ID }}
+          HUIMA_BUMP: ${{ inputs.bump }}
+          HUIMA_VERSION: ${{ inputs.version }}
+          HUIMA_PRE_RELEASE: ${{ inputs.pre_release }}
+          HUIMA_API_KEY: ${{ secrets.HUIMA_API_KEY }}
+          HUIMA_ORG_ID: ${{ secrets.HUIMA_ORG_ID }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       release: ${{ steps.version.outputs.release }}
@@ -76,7 +76,7 @@ jobs:
   build-cli:
     needs: version
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    if: github.repository == 'Kilo-Org/kilocode'
+    if: github.repository == 'Huima-Org/huimacode'
     steps:
       - uses: actions/checkout@v3
         with:
@@ -89,13 +89,13 @@ jobs:
         run: |
           ./packages/opencode/script/build.ts
         env:
-          KILO_VERSION: ${{ needs.version.outputs.version }}
-          KILO_RELEASE: ${{ needs.version.outputs.release }}
-          KILO_PRE_RELEASE: ${{ inputs.pre_release }}
+          HUIMA_VERSION: ${{ needs.version.outputs.version }}
+          HUIMA_RELEASE: ${{ needs.version.outputs.release }}
+          HUIMA_PRE_RELEASE: ${{ inputs.pre_release }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
 
-      # kilocode_change start - pack dist tree into a single zstd-compressed tar before upload.
+      # huimacode_change start - pack dist tree into a single zstd-compressed tar before upload.
       # download-artifact@v4's streaming unzip is CPU-bound and processes entries one by one;
       # collapsing ~480 files into one tar cuts build-vscode download from >30m to seconds.
       # zstd compresses the wasms (~4x) and leaves the already-compact binaries alone, for
@@ -105,14 +105,14 @@ jobs:
       - name: Pack CLI dist into tar.zst
         run: |
           find packages/opencode/dist -name '*.map' -delete
-          tar --zstd -cf /tmp/kilo-cli.tar.zst -C packages/opencode/dist .
+          tar --zstd -cf /tmp/huima-cli.tar.zst -C packages/opencode/dist .
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kilo-cli
-          path: /tmp/kilo-cli.tar.zst
+          name: huima-cli
+          path: /tmp/huima-cli.tar.zst
           compression-level: 0
-      # kilocode_change end
+      # huimacode_change end
 
     outputs:
       version: ${{ needs.version.outputs.version }}
@@ -120,7 +120,7 @@ jobs:
   build-vscode:
     needs: build-cli
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    if: github.repository == 'Kilo-Org/kilocode'
+    if: github.repository == 'Huima-Org/huimacode'
     steps:
       - uses: actions/checkout@v3
 
@@ -134,30 +134,30 @@ jobs:
       - name: Install @vscode/vsce
         run: bun install -g @vscode/vsce
 
-      # kilocode_change start - download into /tmp and extract the tar.zst packed by build-cli
+      # huimacode_change start - download into /tmp and extract the tar.zst packed by build-cli
       - uses: actions/download-artifact@v4
         with:
-          name: kilo-cli
+          name: huima-cli
           path: /tmp
 
       - name: Unpack CLI dist
         run: |
           mkdir -p packages/opencode/dist
-          tar --zstd -xf /tmp/kilo-cli.tar.zst -C packages/opencode/dist
-      # kilocode_change end
+          tar --zstd -xf /tmp/huima-cli.tar.zst -C packages/opencode/dist
+      # huimacode_change end
       - name: Build VSIX packages
         run: bun script/build.ts
-        working-directory: ./packages/kilo-vscode
+        working-directory: ./packages/huima-vscode
         env:
           CLI_DIST_DIR: ../../packages/opencode/dist
-          KILO_VERSION: ${{ needs.build-cli.outputs.version }}
-          KILO_PRE_RELEASE: ${{ inputs.pre_release }}
+          HUIMA_VERSION: ${{ needs.build-cli.outputs.version }}
+          HUIMA_PRE_RELEASE: ${{ inputs.pre_release }}
           GH_REPO: ${{ github.repository }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kilo-vscode
-          path: packages/kilo-vscode/out
+          name: huima-vscode
+          path: packages/huima-vscode/out
 
   # build-tauri:
   #   needs:
@@ -236,7 +236,7 @@ jobs:
   #         cd packages/desktop
   #         bun ./scripts/prepare.ts
   #       env:
-  #         KILO_VERSION: ${{ needs.version.outputs.version }}
+  #         HUIMA_VERSION: ${{ needs.version.outputs.version }}
   #         GITHUB_TOKEN: ${{ steps.committer.outputs.token }}
   #         RUST_TARGET: ${{ matrix.settings.target }}
   #         GH_TOKEN: ${{ github.token }}
@@ -275,7 +275,7 @@ jobs:
   #         APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
   #         APPLE_API_KEY_PATH: ${{ runner.temp }}/apple-api-key.p8
 
-  # kilocode_change start
+  # huimacode_change start
   # Run smoke tests against CLI assets uploaded to the draft GitHub release
   # before publishing the release and package artifacts.
   smoke-test:
@@ -283,12 +283,12 @@ jobs:
     needs:
       - version
       - build-cli
-    if: github.repository == 'Kilo-Org/kilocode'
+    if: github.repository == 'Huima-Org/huimacode'
     uses: ./.github/workflows/smoke-test.yml
     with:
       cli_version: ${{ needs.version.outputs.version }}
     secrets: inherit
-  # kilocode_change end
+  # huimacode_change end
   publish:
     needs:
       - version
@@ -327,26 +327,26 @@ jobs:
         id: committer
         uses: ./.github/actions/setup-git-committer
         with:
-          # kilocode_change start
-          kilo-maintainer-app-id: ${{ secrets.KILO_MAINTAINER_APP_ID }}
-          kilo-maintainer-app-secret: ${{ secrets.KILO_MAINTAINER_APP_SECRET }}
-          # kilocode_change end
+          # huimacode_change start
+          huima-maintainer-app-id: ${{ secrets.HUIMA_MAINTAINER_APP_ID }}
+          huima-maintainer-app-secret: ${{ secrets.HUIMA_MAINTAINER_APP_SECRET }}
+          # huimacode_change end
 
-      # kilocode_change start - download into /tmp and extract the tar.zst packed by build-cli
+      # huimacode_change start - download into /tmp and extract the tar.zst packed by build-cli
       - uses: actions/download-artifact@v4
         with:
-          name: kilo-cli
+          name: huima-cli
           path: /tmp
 
       - name: Unpack CLI dist
         run: |
           mkdir -p packages/opencode/dist
-          tar --zstd -xf /tmp/kilo-cli.tar.zst -C packages/opencode/dist
-      # kilocode_change end
+          tar --zstd -xf /tmp/huima-cli.tar.zst -C packages/opencode/dist
+      # huimacode_change end
       - uses: actions/download-artifact@v4
         with:
-          name: kilo-vscode
-          path: packages/kilo-vscode/out
+          name: huima-vscode
+          path: packages/huima-vscode/out
 
       - name: Cache apt packages (AUR)
         uses: actions/cache@v4
@@ -363,15 +363,15 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.AUR_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          git config --global user.email "kilo-maintainer[bot]@users.noreply.github.com"
-          git config --global user.name "kilo-maintainer[bot]"
+          git config --global user.email "huima-maintainer[bot]@users.noreply.github.com"
+          git config --global user.name "huima-maintainer[bot]"
           ssh-keyscan -H aur.archlinux.org >> ~/.ssh/known_hosts || true
 
       - run: ./script/publish.ts
         env:
-          KILO_VERSION: ${{ needs.version.outputs.version }}
-          KILO_RELEASE: ${{ needs.version.outputs.release }}
-          KILO_PRE_RELEASE: ${{ inputs.pre_release }}
+          HUIMA_VERSION: ${{ needs.version.outputs.version }}
+          HUIMA_RELEASE: ${{ needs.version.outputs.release }}
+          HUIMA_PRE_RELEASE: ${{ inputs.pre_release }}
           GH_REPO: ${{ github.repository }}
           AUR_KEY: ${{ secrets.AUR_KEY }}
           GITHUB_TOKEN: ${{ steps.committer.outputs.token }}

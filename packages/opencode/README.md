@@ -1,31 +1,31 @@
-# Kilo Code CLI
+# Huima Code CLI
 
 The AI coding agent built for the terminal. Generate code from natural language, automate tasks, and run terminal commands -- powered by 500+ AI models.
 
 ## Install
 
 ```bash
-npm install -g @kilocode/cli
+npm install -g @huimacode/cli
 ```
 
 Or run directly with npx:
 
 ```bash
-npx --package @kilocode/cli kilo
+npx --package @huimacode/cli huima
 ```
 
 ## Getting Started
 
-Run `kilo` in any project directory to launch the interactive TUI:
+Run `huima` in any project directory to launch the interactive TUI:
 
 ```bash
-kilo
+huima
 ```
 
 Run a one-off task:
 
 ```bash
-kilo run "add input validation to the signup form"
+huima run "add input validation to the signup form"
 ```
 
 ## Features
@@ -36,46 +36,46 @@ kilo run "add input validation to the signup form"
 - **MCP servers** -- extend agent capabilities with the Model Context Protocol
 - **Multiple modes** -- Plan with Architect, code with Coder, debug with Debugger, or create your own
 - **Sessions** -- resume previous conversations and export transcripts
-- **API keys optional** -- bring your own keys or use Kilo credits
+- **API keys optional** -- bring your own keys or use Huima credits
 
 ## Commands
 
 | Command               | Description                |
 | --------------------- | -------------------------- |
-| `kilo`                | Launch interactive TUI     |
-| `kilo run "<task>"`   | Run a one-off task         |
-| `kilo auth`           | Manage authentication      |
-| `kilo models`         | List available models      |
-| `kilo mcp`            | Manage MCP servers         |
-| `kilo session list`   | List sessions              |
-| `kilo session delete` | Delete a session           |
-| `kilo export`         | Export session transcripts |
+| `huima`                | Launch interactive TUI     |
+| `huima run "<task>"`   | Run a one-off task         |
+| `huima auth`           | Manage authentication      |
+| `huima models`         | List available models      |
+| `huima mcp`            | Manage MCP servers         |
+| `huima session list`   | List sessions              |
+| `huima session delete` | Delete a session           |
+| `huima export`         | Export session transcripts |
 
-Run `kilo --help` for the full list.
+Run `huima --help` for the full list.
 
 ## Alternative Installation
 
 ### Homebrew (macOS/Linux)
 
 ```bash
-brew install Kilo-Org/tap/kilo
+brew install Huima-Org/tap/huima
 ```
 
 ### GitHub Releases
 
-Download pre-built binaries from the [Releases page](https://github.com/Kilo-Org/kilocode/releases).
+Download pre-built binaries from the [Releases page](https://github.com/Huima-Org/huimacode/releases).
 
 ## Documentation
 
-- [Docs](https://kilo.ai/docs)
-- [Getting Started](https://kilo.ai/docs/getting-started)
+- [Docs](https://huima.ai/docs)
+- [Getting Started](https://huima.ai/docs/getting-started)
 
 ## Links
 
-- [GitHub](https://github.com/Kilo-Org/kilocode)
-- [Discord](https://kilo.ai/discord)
-- [VS Code Extension](https://kilo.ai/vscode-marketplace)
-- [Website](https://kilo.ai)
+- [GitHub](https://github.com/Huima-Org/huimacode)
+- [Discord](https://huima.ai/discord)
+- [VS Code Extension](https://huima.ai/vscode-marketplace)
+- [Website](https://huima.ai)
 
 ## License
 

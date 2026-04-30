@@ -1,2 +1,2 @@
-// kilocode_change - new file
-export { Suggestion } from "../kilocode/suggestion/index"
+// huimacode_change - new file
+export { Suggestion } from "../huimacode/suggestion/index"

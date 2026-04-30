@@ -74,5 +74,5 @@ fn main() {
         }
     }
 
-    kilo_lib::run()
+    huima_lib::run()
 }

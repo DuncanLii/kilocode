@@ -5,15 +5,15 @@ import os from "os"
 import { Filesystem } from "../util"
 import { Flock } from "@opencode-ai/shared/util/flock"
 
-const app = "kilo" // kilocode_change
+const app = "huima" // huimacode_change
 
-// kilocode_change start
+// huimacode_change start
 // Defensively strip surrounding whitespace from the resolved XDG paths.
 // If `$HOME` (or any `$XDG_*_HOME` override) has a trailing newline in
 // the user's shell — e.g. because a shell snippet did `export HOME=$(cmd)`
 // against a command with an implicit newline — the unsanitised path
 // makes `fs.mkdir` try to create `/Users/<name>\n` and fail with EACCES,
-// which breaks every `kilo` invocation at startup (including the SDK
+// which breaks every `huima` invocation at startup (including the SDK
 // regen that runs during `bun run extension`). A trim is cheap and
 // trailing whitespace is never legitimate in a filesystem path.
 const clean = (p: string | undefined) => p?.trim()
@@ -21,12 +21,12 @@ const data = path.join(clean(xdgData)!, app)
 const cache = path.join(clean(xdgCache)!, app)
 const config = path.join(clean(xdgConfig)!, app)
 const state = path.join(clean(xdgState)!, app)
-// kilocode_change end
+// huimacode_change end
 
 export const Path = {
-  // Allow override via KILO_TEST_HOME for test isolation
+  // Allow override via HUIMA_TEST_HOME for test isolation
   get home() {
-    return (process.env.KILO_TEST_HOME || os.homedir()).trim() // kilocode_change — defensive trim, see above
+    return (process.env.HUIMA_TEST_HOME || os.homedir()).trim() // huimacode_change — defensive trim, see above
   },
   data,
   bin: path.join(cache, "bin"),

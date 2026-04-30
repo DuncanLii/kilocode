@@ -8,7 +8,7 @@ import { WorkspaceID } from "@/control-plane/schema"
 
 export function InstanceMiddleware(workspaceID?: WorkspaceID): MiddlewareHandler {
   return async (c, next) => {
-    const raw = c.req.query("directory") || c.req.header("x-kilo-directory") || process.cwd()
+    const raw = c.req.query("directory") || c.req.header("x-huima-directory") || process.cwd()
     const directory = AppFileSystem.resolve(
       (() => {
         try {

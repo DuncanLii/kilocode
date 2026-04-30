@@ -32,7 +32,7 @@ function isChecked(file: string) {
 
 function isExempt(file: string) {
   const norm = file.replaceAll("\\", "/").toLowerCase()
-  if (norm.split("/").some((part) => part.includes("kilocode") || part.startsWith("kilo-"))) return true
+  if (norm.split("/").some((part) => part.includes("huimacode") || part.startsWith("huima-"))) return true
   return EXEMPT_SCOPES.some((scope) => norm === scope || norm.startsWith(`${scope}/`))
 }
 
@@ -43,7 +43,7 @@ function isSource(file: string) {
   return FILES.get(file)?.startsWith("#!") ?? false
 }
 
-const MARKER_PREFIX = /(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\b/
+const MARKER_PREFIX = /(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\b/
 
 function hasMarker(line: string) {
   return MARKER_PREFIX.test(line)
@@ -54,7 +54,7 @@ function coveredLines(text: string): Set<number> {
   const covered = new Set<number>()
 
   const first = lines.find((x) => x.trim() !== "" && !x.startsWith("#!"))
-  if (first?.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s*-\s*new\s*file\b/)) {
+  if (first?.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s*-\s*new\s*file\b/)) {
     for (let i = 1; i <= lines.length; i++) covered.add(i)
     return covered
   }
@@ -64,13 +64,13 @@ function coveredLines(text: string): Set<number> {
     const n = i + 1
     const line = lines[i] ?? ""
 
-    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s+start\b/)) {
+    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s+start\b/)) {
       block = true
       covered.add(n)
       continue
     }
 
-    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*kilocode_change\s+end\b/)) {
+    if (line.match(/(?:\/\/|\{?\s*\/\*|#)\s*huimacode_change\s+end\b/)) {
       covered.add(n)
       block = false
       continue
@@ -92,39 +92,39 @@ function coveredLines(text: string): Set<number> {
 describe("hasMarker", () => {
   const cases: Array<[string, boolean]> = [
     // JS-style inline
-    ["// kilocode_change", true],
-    ["  // kilocode_change", true],
-    ["const x = 1 // kilocode_change", true],
-    ["// kilocode_change start", true],
-    ["// kilocode_change end", true],
-    ["// kilocode_change - new file", true],
-    ["//   kilocode_change", true],
-    ["// kilocode_change  ", true],
+    ["// huimacode_change", true],
+    ["  // huimacode_change", true],
+    ["const x = 1 // huimacode_change", true],
+    ["// huimacode_change start", true],
+    ["// huimacode_change end", true],
+    ["// huimacode_change - new file", true],
+    ["//   huimacode_change", true],
+    ["// huimacode_change  ", true],
 
     // JSX-style inline
-    ["{/* kilocode_change */}", true],
-    ["  {/* kilocode_change */}", true],
-    ["{/* kilocode_change start */}", true],
-    ["{/* kilocode_change end */}", true],
-    ["{/* kilocode_change - new file */}", true],
-    ["{/* kilocode_change - KiloNews added */}", true],
-    ["{/*   kilocode_change */}", true],
-    ["{/* kilocode_change  */}", true],
+    ["{/* huimacode_change */}", true],
+    ["  {/* huimacode_change */}", true],
+    ["{/* huimacode_change start */}", true],
+    ["{/* huimacode_change end */}", true],
+    ["{/* huimacode_change - new file */}", true],
+    ["{/* huimacode_change - HuimaNews added */}", true],
+    ["{/*   huimacode_change */}", true],
+    ["{/* huimacode_change  */}", true],
 
     // bare /* */ style
-    ["/* kilocode_change */", true],
-    ["  /* kilocode_change */", true],
-    ["/* kilocode_change start */", true],
-    ["/* kilocode_change end */", true],
+    ["/* huimacode_change */", true],
+    ["  /* huimacode_change */", true],
+    ["/* huimacode_change start */", true],
+    ["/* huimacode_change end */", true],
 
     // YAML/TOML/shell-style inline
-    ["# kilocode_change", true],
-    ["  # kilocode_change", true],
-    ["name: test # kilocode_change", true],
-    ['name = "zed" # kilocode_change', true],
-    ['export FOO="bar" # kilocode_change', true],
-    ["# kilocode_change start", true],
-    ["# kilocode_change end", true],
+    ["# huimacode_change", true],
+    ["  # huimacode_change", true],
+    ["name: test # huimacode_change", true],
+    ['name = "zed" # huimacode_change', true],
+    ['export FOO="bar" # huimacode_change', true],
+    ["# huimacode_change start", true],
+    ["# huimacode_change end", true],
 
     // Non-markers
     ["const x = 1", false],
@@ -133,11 +133,11 @@ describe("hasMarker", () => {
     ["{/* just a comment */}", false],
     ["/* something else */", false],
     // typo variants — should NOT match (missing word boundary)
-    ["// kilocode_changes", false],
-    ["// kilocode_changelog", false],
-    ["/* kilocode_change_log */", false],
-    ["{/* kilocode_changes */}", false],
-    ["// kilocode_changeable", false],
+    ["// huimacode_changes", false],
+    ["// huimacode_changelog", false],
+    ["/* huimacode_change_log */", false],
+    ["{/* huimacode_changes */}", false],
+    ["// huimacode_changeable", false],
     ["", false],
     ["  ", false],
   ]
@@ -151,25 +151,25 @@ describe("hasMarker", () => {
 
 describe("isExempt", () => {
   const cases: Array<[string, boolean]> = [
-    // exempt — "kilocode" in path
-    ["packages/opencode/src/kilocode/foo.ts", true],
-    ["packages/opencode/test/kilocode/bar.test.ts", true],
-    ["packages/opencode/src/some/kilocode/deep/path.ts", true],
-    ["packages/opencode/src/kilocode/deep/nested/file.tsx", true],
-    ["packages/opencode/src/kilo-sessions/session.ts", true],
-    ["packages/kilo-ui/src/components/icon.tsx", true],
-    ["packages/kilo-vscode/src/extension.ts", true],
+    // exempt — "huimacode" in path
+    ["packages/opencode/src/huimacode/foo.ts", true],
+    ["packages/opencode/test/huimacode/bar.test.ts", true],
+    ["packages/opencode/src/some/huimacode/deep/path.ts", true],
+    ["packages/opencode/src/huimacode/deep/nested/file.tsx", true],
+    ["packages/opencode/src/huima-sessions/session.ts", true],
+    ["packages/huima-ui/src/components/icon.tsx", true],
+    ["packages/huima-vscode/src/extension.ts", true],
     ["script/upstream/merge.ts", true],
     ["script/check-opencode-annotations.ts", true],
     ["packages/script/tests/check-opencode-annotations.test.ts", true],
     [".github/workflows/check-opencode-annotations.yml", true],
-    // exempt — "kilocode" in filename
-    ["packages/opencode/src/foo/kilocode.ts", true],
-    ["packages/opencode/src/bar/kilocode.test.ts", true],
-    ["packages/opencode/src/file.kilocode.ts", true],
+    // exempt — "huimacode" in filename
+    ["packages/opencode/src/foo/huimacode.ts", true],
+    ["packages/opencode/src/bar/huimacode.test.ts", true],
+    ["packages/opencode/src/file.huimacode.ts", true],
     // exempt — case-insensitive
-    ["packages/opencode/src/KiloCode/foo.ts", true],
-    ["packages/opencode/src/KILOCODE/bar.ts", true],
+    ["packages/opencode/src/HuimaCode/foo.ts", true],
+    ["packages/opencode/src/HUIMACODE/bar.ts", true],
     // NOT exempt
     ["packages/opencode/src/index.ts", false],
     ["packages/opencode/src/cli/cmd/tui/routes/home.tsx", false],
@@ -186,7 +186,7 @@ describe("isExempt", () => {
     ["github/script/release", false],
     ["github/script/publish", false],
     ["script/changelog.ts", false],
-    // kilocode_change is not the same as kilocode
+    // huimacode_change is not the same as huimacode
     ["packages/opencode/src/check-opencode-annotations.ts", false],
   ]
 
@@ -212,8 +212,8 @@ describe("isChecked", () => {
     ["github/action.yml", true],
     ["github/script/release", true],
     ["github/script/publish", true],
-    ["packages/kilo-ui/src/components/icon.tsx", false],
-    ["packages/kilo-vscode/src/extension.ts", false],
+    ["packages/huima-ui/src/components/icon.tsx", false],
+    ["packages/huima-vscode/src/extension.ts", false],
     ["packages/sdk/js/src/index.ts", false],
     ["README.md", false],
   ]
@@ -270,42 +270,42 @@ describe("coveredLines", () => {
   })
 
   test("whole-file JS annotation", () => {
-    const covered = coveredLines("// kilocode_change - new file\nexport const x = 1\nexport const y = 2")
+    const covered = coveredLines("// huimacode_change - new file\nexport const x = 1\nexport const y = 2")
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("whole-file JS annotation after shebang", () => {
-    const covered = coveredLines("#!/usr/bin/env bun\n// kilocode_change - new file\nexport const x = 1")
+    const covered = coveredLines("#!/usr/bin/env bun\n// huimacode_change - new file\nexport const x = 1")
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("whole-file JSX annotation", () => {
-    const covered = coveredLines("{/* kilocode_change - new file */}\nexport const x = 1\nexport const y = 2")
+    const covered = coveredLines("{/* huimacode_change - new file */}\nexport const x = 1\nexport const y = 2")
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("whole-file YAML annotation", () => {
-    const covered = coveredLines("# kilocode_change - new file\nname: test\non: pull_request")
+    const covered = coveredLines("# huimacode_change - new file\nname: test\non: pull_request")
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("whole-file TOML annotation", () => {
-    const covered = coveredLines('# kilocode_change - new file\nid = "opencode"\nname = "OpenCode"')
+    const covered = coveredLines('# huimacode_change - new file\nid = "opencode"\nname = "OpenCode"')
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("whole-file shell annotation after shebang", () => {
-    const covered = coveredLines('#!/usr/bin/env bash\n# kilocode_change - new file\nset -euo pipefail')
+    const covered = coveredLines('#!/usr/bin/env bash\n# huimacode_change - new file\nset -euo pipefail')
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("JS block markers", () => {
     const text = [
       "const a = 1",
-      "// kilocode_change start",
+      "// huimacode_change start",
       "const b = 2",
       "const c = 3",
-      "// kilocode_change end",
+      "// huimacode_change end",
       "const d = 4",
     ].join("\n")
     const covered = coveredLines(text)
@@ -315,10 +315,10 @@ describe("coveredLines", () => {
   test("JSX block markers", () => {
     const text = [
       "const a = 1",
-      "{/* kilocode_change start */}",
+      "{/* huimacode_change start */}",
       "const b = 2",
       "const c = 3",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
       "const d = 4",
     ].join("\n")
     const covered = coveredLines(text)
@@ -327,63 +327,63 @@ describe("coveredLines", () => {
 
   test("mixed JS and JSX block markers (nested)", () => {
     const text = [
-      "// kilocode_change start",
-      "{/* kilocode_change start */}",
+      "// huimacode_change start",
+      "{/* huimacode_change start */}",
       "const b = 2",
-      "{/* kilocode_change end */}",
-      "// kilocode_change end",
+      "{/* huimacode_change end */}",
+      "// huimacode_change end",
     ].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3, 4, 5]))
   })
 
   test("bare /* */ block markers", () => {
-    const text = ["/* kilocode_change start */", "const b = 2", "/* kilocode_change end */"].join("\n")
+    const text = ["/* huimacode_change start */", "const b = 2", "/* huimacode_change end */"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("YAML block markers", () => {
-    const text = ["# kilocode_change start", "name: test", "# kilocode_change end"].join("\n")
+    const text = ["# huimacode_change start", "name: test", "# huimacode_change end"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("TOML block markers", () => {
-    const text = ['# kilocode_change start', 'id = "opencode"', '# kilocode_change end'].join("\n")
+    const text = ['# huimacode_change start', 'id = "opencode"', '# huimacode_change end'].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("shell block markers", () => {
-    const text = ["# kilocode_change start", "set -euo pipefail", "# kilocode_change end"].join("\n")
+    const text = ["# huimacode_change start", "set -euo pipefail", "# huimacode_change end"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("inline JS marker covers only that line", () => {
-    const text = ["const a = 1", "const b = 2 // kilocode_change", "const c = 3"].join("\n")
+    const text = ["const a = 1", "const b = 2 // huimacode_change", "const c = 3"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([2]))
   })
 
   test("inline JSX marker covers only that line", () => {
-    const text = ["const a = 1", "{/* kilocode_change */}", "const c = 3"].join("\n")
+    const text = ["const a = 1", "{/* huimacode_change */}", "const c = 3"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([2]))
   })
 
   test("inline JS marker with code on same line", () => {
-    const text = "const url = Flag.KILO_MODELS_URL || 'https://models.dev' // kilocode_change\n"
+    const text = "const url = Flag.HUIMA_MODELS_URL || 'https://models.dev' // huimacode_change\n"
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1]))
   })
 
   test("JSX block marker with descriptive suffix", () => {
     const text = [
-      "{/* kilocode_change start - Kilo-specific error display */}",
+      "{/* huimacode_change start - Huima-specific error display */}",
       "<ErrorDisplay />",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
     ].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
@@ -391,13 +391,13 @@ describe("coveredLines", () => {
 
   test("multiple independent blocks", () => {
     const text = [
-      "// kilocode_change start",
+      "// huimacode_change start",
       "const a = 1",
-      "// kilocode_change end",
+      "// huimacode_change end",
       "const b = 2",
-      "{/* kilocode_change start */}",
+      "{/* huimacode_change start */}",
       "const c = 3",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
       "const d = 4",
     ].join("\n")
     const covered = coveredLines(text)
@@ -407,9 +407,9 @@ describe("coveredLines", () => {
   test("marker line with extra text after marker is still covered", () => {
     const text = [
       "const a = 1",
-      "// kilocode_change start - this is kilo specific",
+      "// huimacode_change start - this is huima specific",
       "const b = 2",
-      "// kilocode_change end",
+      "// huimacode_change end",
     ].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([2, 3, 4]))
@@ -417,12 +417,12 @@ describe("coveredLines", () => {
 
   test("nested block — inner block ends, outer continues", () => {
     const text = [
-      "// kilocode_change start",
-      "{/* kilocode_change start */}",
+      "// huimacode_change start",
+      "{/* huimacode_change start */}",
       "const b = 2",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
       "const c = 3",
-      "// kilocode_change end",
+      "// huimacode_change end",
     ].join("\n")
     const covered = coveredLines(text)
     // Line 1: start, block=true
@@ -435,7 +435,7 @@ describe("coveredLines", () => {
   })
 
   test("whitespace before marker is handled", () => {
-    const text = ["  {/* kilocode_change start */}", "    const b = 2", "  {/* kilocode_change end */}"].join("\n")
+    const text = ["  {/* huimacode_change start */}", "    const b = 2", "  {/* huimacode_change end */}"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
@@ -460,7 +460,7 @@ describe("checkLine (main loop simulation)", () => {
   }
 
   test("covered line reports no violation", () => {
-    const text = ["// kilocode_change start", "const kilo = 1", "// kilocode_change end"].join("\n")
+    const text = ["// huimacode_change start", "const huima = 1", "// huimacode_change end"].join("\n")
     expect(check(text, [2])).toEqual([])
   })
 
@@ -476,18 +476,18 @@ describe("checkLine (main loop simulation)", () => {
 
   test("marker lines are skipped even if uncovered", () => {
     // This shouldn't normally happen, but the loop should skip it
-    const text = ["{/* kilocode_change */}", "{/* kilocode_change start */}"].join("\n")
+    const text = ["{/* huimacode_change */}", "{/* huimacode_change start */}"].join("\n")
     expect(check(text, [1, 2])).toEqual([])
   })
 
   test("real-world TSX home.tsx pattern", () => {
     const text = [
       '<box width="100%" maxWidth={75}>',
-      "  {/* kilocode_change start */}",
+      "  {/* huimacode_change start */}",
       "  <Show when={indexingOn()}>",
       "    <text fg={indexingColor()}>{indexingLabel()}</text>",
       "  </Show>",
-      "  {/* kilocode_change end */}",
+      "  {/* huimacode_change end */}",
       "</box>",
     ].join("\n")
     // Only the first and last lines (opening/closing box) should be uncovered
@@ -499,11 +499,11 @@ describe("checkLine (main loop simulation)", () => {
   test("real-world TSX session index.tsx pattern", () => {
     const text = [
       "const foo = 1",
-      "{/* kilocode_change start */}",
+      "{/* huimacode_change start */}",
       '<Match when={props.part.tool === "semantic_search"}>',
       "<SemanticSearch {...toolprops} />",
       "</Match>",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
       "const bar = 2",
     ].join("\n")
     // Lines 1 and 7 are uncovered (not in any block)
@@ -515,13 +515,13 @@ describe("checkLine (main loop simulation)", () => {
   test("real-world TSX sidebar.tsx pattern", () => {
     const text = [
       "<box>",
-      "                {/* kilocode_change start */}",
+      "                {/* huimacode_change start */}",
       "                <SessionTree />",
-      "                {/* kilocode_change end */}",
+      "                {/* huimacode_change end */}",
       "</box>",
-      "          {/* kilocode_change start */}",
+      "          {/* huimacode_change start */}",
       "          <div>other content</div>",
-      "          {/* kilocode_change end */}",
+      "          {/* huimacode_change end */}",
     ].join("\n")
     expect(check(text, [1, 5])).toEqual(["line 1: <box>", "line 5: </box>"])
     expect(check(text, [2, 3, 4, 6, 7, 8])).toEqual([])
@@ -529,17 +529,17 @@ describe("checkLine (main loop simulation)", () => {
 
   test("real-world TSX permission.tsx inline pattern", () => {
     const text = [
-      "{/* kilocode_change */}",
+      "{/* huimacode_change */}",
       "<PermissionDeniedCard />",
-      "{/* kilocode_change */}",
-      "<AnotherKiloComponent />",
+      "{/* huimacode_change */}",
+      "<AnotherHuimaComponent />",
     ].join("\n")
-    expect(check(text, [2, 4])).toEqual(["line 2: <PermissionDeniedCard />", "line 4: <AnotherKiloComponent />"])
+    expect(check(text, [2, 4])).toEqual(["line 2: <PermissionDeniedCard />", "line 4: <AnotherHuimaComponent />"])
     expect(check(text, [1, 3])).toEqual([])
   })
 
   test("JS-style session/index.tsx pattern (from existing codebase)", () => {
-    const text = ["const foo = 1", "<Toast />", "{/* kilocode_change */}", "<Footer />", "</box>"].join("\n")
+    const text = ["const foo = 1", "<Toast />", "{/* huimacode_change */}", "<Footer />", "</box>"].join("\n")
     // Line 2 (<Toast />) is NOT covered — it's between <Toast /> and the marker
     expect(check(text, [2, 4])).toEqual(["line 2: <Toast />", "line 4: <Footer />"])
     expect(check(text, [3])).toEqual([])
@@ -547,9 +547,9 @@ describe("checkLine (main loop simulation)", () => {
 
   test("whole-file annotated file — no violations even for unmarked lines", () => {
     const text = [
-      "// kilocode_change - new file",
-      "export const kiloFeature = true",
-      "export const alsoKilo = 123",
+      "// huimacode_change - new file",
+      "export const huimaFeature = true",
+      "export const alsoHuima = 123",
       "export const notMarked = 'oops'",
     ].join("\n")
     expect(check(text, [2, 3, 4])).toEqual([])
@@ -560,42 +560,42 @@ describe("checkLine (main loop simulation)", () => {
 
 describe("MARKER_PREFIX regex edge cases", () => {
   test("handles { followed immediately by /*", () => {
-    expect(hasMarker("{/* kilocode_change */}")).toBe(true)
+    expect(hasMarker("{/* huimacode_change */}")).toBe(true)
   })
 
   test("handles { followed by whitespace then /*", () => {
-    expect(hasMarker("{ /* kilocode_change */}")).toBe(true)
+    expect(hasMarker("{ /* huimacode_change */}")).toBe(true)
   })
 
   test("handles just /* with no brace", () => {
-    expect(hasMarker("/* kilocode_change */")).toBe(true)
+    expect(hasMarker("/* huimacode_change */")).toBe(true)
   })
 
   test("handles // with no spaces", () => {
-    expect(hasMarker("//kilocode_change")).toBe(true)
+    expect(hasMarker("//huimacode_change")).toBe(true)
   })
 
   test("handles // with lots of spaces", () => {
-    expect(hasMarker("//    kilocode_change")).toBe(true)
+    expect(hasMarker("//    huimacode_change")).toBe(true)
   })
 
   test("handles # with lots of spaces", () => {
-    expect(hasMarker("#    kilocode_change")).toBe(true)
+    expect(hasMarker("#    huimacode_change")).toBe(true)
   })
 
-  test("does not match {/* without kilocode_change", () => {
+  test("does not match {/* without huimacode_change", () => {
     expect(hasMarker("{/* some other comment */}")).toBe(false)
   })
 
-  test("does not match /* without kilocode_change", () => {
+  test("does not match /* without huimacode_change", () => {
     expect(hasMarker("/* just a comment */")).toBe(false)
   })
 
-  test("does not match kilocode_changes (word boundary)", () => {
-    expect(hasMarker("// kilocode_changes")).toBe(false)
-    expect(hasMarker("// kilocode_changelog")).toBe(false)
-    expect(hasMarker("{/* kilocode_changes */}")).toBe(false)
-    expect(hasMarker("// kilocode_changeable")).toBe(false)
+  test("does not match huimacode_changes (word boundary)", () => {
+    expect(hasMarker("// huimacode_changes")).toBe(false)
+    expect(hasMarker("// huimacode_changelog")).toBe(false)
+    expect(hasMarker("{/* huimacode_changes */}")).toBe(false)
+    expect(hasMarker("// huimacode_changeable")).toBe(false)
   })
 })
 
@@ -603,8 +603,8 @@ describe("MARKER_PREFIX regex edge cases", () => {
 
 describe("isExempt — Windows backslash paths", () => {
   test("Windows paths with backslashes", () => {
-    expect(isExempt("packages\\opencode\\src\\kilocode\\foo.ts")).toBe(true)
-    expect(isExempt("packages\\opencode\\test\\kilocode\\bar.test.ts")).toBe(true)
+    expect(isExempt("packages\\opencode\\src\\huimacode\\foo.ts")).toBe(true)
+    expect(isExempt("packages\\opencode\\test\\huimacode\\bar.test.ts")).toBe(true)
     expect(isExempt("packages\\opencode\\src\\index.ts")).toBe(false)
   })
 })
@@ -614,24 +614,24 @@ describe("isExempt — Windows backslash paths", () => {
 describe("coveredLines — additional patterns", () => {
   test("block with descriptive suffix is still recognized", () => {
     const text = [
-      "{/* kilocode_change start - Kilo-specific indexing display */}",
+      "{/* huimacode_change start - Huima-specific indexing display */}",
       "<IndexingStatus />",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
     ].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("empty file content", () => {
-    const covered = coveredLines("// kilocode_change start\n  \n// kilocode_change end")
+    const covered = coveredLines("// huimacode_change start\n  \n// huimacode_change end")
     expect(covered).toEqual(new Set([1, 2, 3]))
   })
 
   test("multiple separate JS inline markers", () => {
     const text = [
-      "const a = 1 // kilocode_change",
+      "const a = 1 // huimacode_change",
       "const b = 2",
-      "const c = 3 // kilocode_change",
+      "const c = 3 // huimacode_change",
       "const d = 4",
     ].join("\n")
     const covered = coveredLines(text)
@@ -639,26 +639,26 @@ describe("coveredLines — additional patterns", () => {
   })
 
   test("consecutive block markers (no content)", () => {
-    const text = ["// kilocode_change start", "// kilocode_change end"].join("\n")
+    const text = ["// huimacode_change start", "// huimacode_change end"].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2]))
   })
 
   test("block immediately followed by another start", () => {
     const text = [
-      "// kilocode_change start",
+      "// huimacode_change start",
       "const a = 1",
-      "// kilocode_change end",
-      "{/* kilocode_change start */}",
+      "// huimacode_change end",
+      "{/* huimacode_change start */}",
       "const b = 2",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change end */}",
     ].join("\n")
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([1, 2, 3, 4, 5, 6]))
   })
 
   test("trailing empty line after block end is not covered", () => {
-    const text = "// kilocode_change start\nconst a = 1\n// kilocode_change end\n\n"
+    const text = "// huimacode_change start\nconst a = 1\n// huimacode_change end\n\n"
     const covered = coveredLines(text)
     // Block ends at line 3; trailing empty line 4 is outside the block
     expect(covered).toEqual(new Set([1, 2, 3]))
@@ -685,13 +685,13 @@ describe("checkLine — additional patterns", () => {
   test("real-world dialog-status.tsx pattern — multiple inline blocks", () => {
     // Based on actual file: packages/opencode/src/cli/cmd/tui/component/dialog-status.tsx
     const text = [
-      "{/* kilocode_change start */}",
-      "<KiloDialog>",
-      "{/* kilocode_change end */}",
+      "{/* huimacode_change start */}",
+      "<HuimaDialog>",
+      "{/* huimacode_change end */}",
       "const normal = 1",
-      "  {/* kilocode_change start */}",
-      "  <KiloDialog />",
-      "  {/* kilocode_change end */}",
+      "  {/* huimacode_change start */}",
+      "  <HuimaDialog />",
+      "  {/* huimacode_change end */}",
     ].join("\n")
     // Lines 4 is uncovered
     expect(check(text, [4])).toEqual(["line 4: const normal = 1"])
@@ -701,7 +701,7 @@ describe("checkLine — additional patterns", () => {
 
   test("real-world TUI routes — line between marker and code should be uncovered", () => {
     // A common mistake: putting code on a different line from the marker
-    const text = ["{/* kilocode_change start */}", "", "<KiloIndexing />", "", "{/* kilocode_change end */}"].join("\n")
+    const text = ["{/* huimacode_change start */}", "", "<HuimaIndexing />", "", "{/* huimacode_change end */}"].join("\n")
     // Empty lines (2, 4) are skipped
     expect(check(text, [3])).toEqual([])
     // All non-empty lines (1, 3, 5) are covered
@@ -709,16 +709,16 @@ describe("checkLine — additional patterns", () => {
   })
 
   test("end marker on same line as content is covered", () => {
-    const text = "const a = 1\n{/* kilocode_change end */} // block already closed, still covered\n"
+    const text = "const a = 1\n{/* huimacode_change end */} // block already closed, still covered\n"
     const covered = coveredLines(text)
     expect(covered).toEqual(new Set([2]))
   })
 
   test("end marker closes block correctly", () => {
     const text = [
-      "// kilocode_change start",
+      "// huimacode_change start",
       "const a = 1",
-      "// kilocode_change end",
+      "// huimacode_change end",
       "const b = 2", // uncovered
     ].join("\n")
     expect(check(text, [1, 2, 3, 4])).toEqual(["line 4: const b = 2"])

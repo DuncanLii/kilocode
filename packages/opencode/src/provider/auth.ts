@@ -1,4 +1,4 @@
-import type { AuthOAuthResult, Hooks } from "@kilocode/plugin"
+import type { AuthOAuthResult, Hooks } from "@huimacode/plugin"
 import { Auth } from "@/auth"
 import { InstanceState } from "@/effect"
 import { zod } from "@/util/effect-zod"
@@ -8,11 +8,11 @@ import { Plugin } from "../plugin"
 import { ProviderID } from "./schema"
 import { Array as Arr, Effect, Layer, Record, Result, Context, Schema } from "effect"
 
-// kilocode_change start
-import { Telemetry } from "@kilocode/kilo-telemetry"
+// huimacode_change start
+import { Telemetry } from "@huimacode/huima-telemetry"
 import { ModelCache } from "./model-cache"
 import { Instance } from "@/project/instance"
-// kilocode_change end
+// huimacode_change end
 
 const When = Schema.Struct({
   key: Schema.String,
@@ -220,8 +220,8 @@ export const layer: Layer.Layer<Service, never, Auth.Service | Plugin.Service> =
         })
       }
 
-      // kilocode_change start - Update telemetry identity on Kilo auth
-      if (input.providerID === "kilo") {
+      // huimacode_change start - Update telemetry identity on Huima auth
+      if (input.providerID === "huima") {
         const info = yield* auth.get(input.providerID)
         if (info) {
           const token = info.type === "oauth" ? info.access : info.type === "api" ? info.key : null
@@ -232,7 +232,7 @@ export const layer: Layer.Layer<Service, never, Auth.Service | Plugin.Service> =
       Telemetry.trackAuthSuccess(input.providerID)
       ModelCache.clear(input.providerID)
       yield* Effect.promise(() => Instance.disposeAll())
-      // kilocode_change end
+      // huimacode_change end
     })
 
     return Service.of({ methods, authorize, callback })

@@ -51,8 +51,8 @@ await Bun.build({
   sourcemap: "linked",
   external: ["jsonc-parser", "@lydell/node-pty"],
   define: {
-    KILO_MIGRATIONS: JSON.stringify(migrations),
-    KILO_CHANNEL: `'${Script.channel}'`,
+    HUIMA_MIGRATIONS: JSON.stringify(migrations),
+    HUIMA_CHANNEL: `'${Script.channel}'`,
   },
   files: {
     "opencode-web-ui.gen.ts": "",

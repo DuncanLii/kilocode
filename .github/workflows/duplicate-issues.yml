@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-duplicates:
-    if: false # kilocode_change - disabled: not needed in kilocode repo
+    if: false # huimacode_change - disabled: not needed in huimacode repo
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
       contents: read
@@ -19,17 +19,17 @@ jobs:
 
       - uses: ./.github/actions/setup-bun
 
-      # kilocode_change start
-      - name: Setup Kilo
-        uses: ./.github/actions/setup-kilo
-      # kilocode_change end
+      # huimacode_change start
+      - name: Setup Huima
+        uses: ./.github/actions/setup-huima
+      # huimacode_change end
 
       - name: Check duplicates and compliance
         env:
-          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_ORG_ID: ${{ secrets.KILO_ORG_ID }}
+          HUIMA_API_KEY: ${{ secrets.HUIMA_API_KEY }}
+          HUIMA_ORG_ID: ${{ secrets.HUIMA_ORG_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          KILO_PERMISSION: |
+          HUIMA_PERMISSION: |
             {
               "bash": {
                 "*": "deny",
@@ -38,7 +38,7 @@ jobs:
               "webfetch": "deny"
             }
         run: |
-          kilo run -m "kilo/anthropic/claude-haiku-4.5" "A new issue has been created:
+          huima run -m "huima/anthropic/claude-haiku-4.5" "A new issue has been created:
 
           Issue number: ${{ github.event.issue.number }}
 
@@ -134,19 +134,19 @@ jobs:
 
       - uses: ./.github/actions/setup-bun
 
-      # kilocode_change start
-      - name: Setup Kilo
-        uses: ./.github/actions/setup-kilo
-      # kilocode_change end
+      # huimacode_change start
+      - name: Setup Huima
+        uses: ./.github/actions/setup-huima
+      # huimacode_change end
 
       - name: Recheck compliance
         env:
-          # kilocode_change start
-          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_ORG_ID: ${{ secrets.KILO_ORG_ID }}
-          # kilocode_change end
+          # huimacode_change start
+          HUIMA_API_KEY: ${{ secrets.HUIMA_API_KEY }}
+          HUIMA_ORG_ID: ${{ secrets.HUIMA_ORG_ID }}
+          # huimacode_change end
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          KILO_PERMISSION: |
+          HUIMA_PERMISSION: |
             {
               "bash": {
                 "*": "deny",
@@ -155,7 +155,7 @@ jobs:
               "webfetch": "deny"
             }
         run: |
-          kilo run -m "kilo/anthropic/claude-haiku-4.5" "Issue #${{ github.event.issue.number }} was previously flagged as non-compliant and has been edited.
+          huima run -m "huima/anthropic/claude-haiku-4.5" "Issue #${{ github.event.issue.number }} was previously flagged as non-compliant and has been edited.
 
           Lookup this issue with gh issue view ${{ github.event.issue.number }}.
 

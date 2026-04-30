@@ -1,16 +1,16 @@
 #!/usr/bin/env bun
 /**
- * Transform package names and branding from opencode to kilo
+ * Transform package names and branding from opencode to huima
  *
  * This script transforms:
- * - opencode-ai -> @kilocode/cli
- * - @opencode-ai/cli -> @kilocode/cli
- * - @opencode-ai/sdk -> @kilocode/sdk
- * - @opencode-ai/plugin -> @kilocode/plugin
- * - OPENCODE_* -> KILO_* (env variables, excluding OPENCODE_API_KEY)
- * - x-opencode-* -> x-kilo-* (HTTP headers)
- * - opencode.db -> kilo.db (database filename)
- * - window.__OPENCODE__ -> window.__KILO__ (window global)
+ * - opencode-ai -> @huimacode/cli
+ * - @opencode-ai/cli -> @huimacode/cli
+ * - @opencode-ai/sdk -> @huimacode/sdk
+ * - @opencode-ai/plugin -> @huimacode/plugin
+ * - OPENCODE_* -> HUIMA_* (env variables, excluding OPENCODE_API_KEY)
+ * - x-opencode-* -> x-huima-* (HTTP headers)
+ * - opencode.db -> huima.db (database filename)
+ * - window.__OPENCODE__ -> window.__HUIMA__ (window global)
  */
 
 import { Glob } from "bun"
@@ -30,65 +30,65 @@ export interface TransformOptions {
 
 const PACKAGE_PATTERNS = [
   // In package.json name field
-  { pattern: /"name":\s*"opencode-ai"/, replacement: '"name": "@kilocode/cli"' },
-  { pattern: /"name":\s*"@opencode-ai\/cli"/, replacement: '"name": "@kilocode/cli"' },
+  { pattern: /"name":\s*"opencode-ai"/, replacement: '"name": "@huimacode/cli"' },
+  { pattern: /"name":\s*"@opencode-ai\/cli"/, replacement: '"name": "@huimacode/cli"' },
 
   // In dependencies/devDependencies
-  { pattern: /"opencode-ai":\s*"/g, replacement: '"@kilocode/cli": "' },
-  { pattern: /"@opencode-ai\/cli":\s*"/g, replacement: '"@kilocode/cli": "' },
-  { pattern: /"@opencode-ai\/sdk":\s*"/g, replacement: '"@kilocode/sdk": "' },
-  { pattern: /"@opencode-ai\/plugin":\s*"/g, replacement: '"@kilocode/plugin": "' },
+  { pattern: /"opencode-ai":\s*"/g, replacement: '"@huimacode/cli": "' },
+  { pattern: /"@opencode-ai\/cli":\s*"/g, replacement: '"@huimacode/cli": "' },
+  { pattern: /"@opencode-ai\/sdk":\s*"/g, replacement: '"@huimacode/sdk": "' },
+  { pattern: /"@opencode-ai\/plugin":\s*"/g, replacement: '"@huimacode/plugin": "' },
 
   // In any string context (mock.module, dynamic references, etc.)
   // Only cli, sdk, and plugin are renamed — other @opencode-ai/* packages
   // (e.g. @opencode-ai/ui, @opencode-ai/util) keep their upstream names.
-  { pattern: /@opencode-ai\/cli(?=\/|"|'|`|$)/g, replacement: "@kilocode/cli" },
-  { pattern: /@opencode-ai\/sdk(?=\/|"|'|`|$)/g, replacement: "@kilocode/sdk" },
-  { pattern: /@opencode-ai\/plugin(?=\/|"|'|`|$)/g, replacement: "@kilocode/plugin" },
+  { pattern: /@opencode-ai\/cli(?=\/|"|'|`|$)/g, replacement: "@huimacode/cli" },
+  { pattern: /@opencode-ai\/sdk(?=\/|"|'|`|$)/g, replacement: "@huimacode/sdk" },
+  { pattern: /@opencode-ai\/plugin(?=\/|"|'|`|$)/g, replacement: "@huimacode/plugin" },
 
   // In import statements (supports subpaths like @opencode-ai/sdk/v2)
-  { pattern: /from\s+["']opencode-ai["']/g, replacement: 'from "@kilocode/cli"' },
-  { pattern: /from\s+["']@opencode-ai\/cli(\/[^"']*)?["']/g, replacement: 'from "@kilocode/cli$1"' },
-  { pattern: /from\s+["']@opencode-ai\/sdk(\/[^"']*)?["']/g, replacement: 'from "@kilocode/sdk$1"' },
-  { pattern: /from\s+["']@opencode-ai\/plugin(\/[^"']*)?["']/g, replacement: 'from "@kilocode/plugin$1"' },
+  { pattern: /from\s+["']opencode-ai["']/g, replacement: 'from "@huimacode/cli"' },
+  { pattern: /from\s+["']@opencode-ai\/cli(\/[^"']*)?["']/g, replacement: 'from "@huimacode/cli$1"' },
+  { pattern: /from\s+["']@opencode-ai\/sdk(\/[^"']*)?["']/g, replacement: 'from "@huimacode/sdk$1"' },
+  { pattern: /from\s+["']@opencode-ai\/plugin(\/[^"']*)?["']/g, replacement: 'from "@huimacode/plugin$1"' },
 
   // In require statements (supports subpaths like @opencode-ai/sdk/v2)
-  { pattern: /require\(["']opencode-ai["']\)/g, replacement: 'require("@kilocode/cli")' },
-  { pattern: /require\(["']@opencode-ai\/cli(\/[^"']*)?["']\)/g, replacement: 'require("@kilocode/cli$1")' },
-  { pattern: /require\(["']@opencode-ai\/sdk(\/[^"']*)?["']\)/g, replacement: 'require("@kilocode/sdk$1")' },
-  { pattern: /require\(["']@opencode-ai\/plugin(\/[^"']*)?["']\)/g, replacement: 'require("@kilocode/plugin$1")' },
+  { pattern: /require\(["']opencode-ai["']\)/g, replacement: 'require("@huimacode/cli")' },
+  { pattern: /require\(["']@opencode-ai\/cli(\/[^"']*)?["']\)/g, replacement: 'require("@huimacode/cli$1")' },
+  { pattern: /require\(["']@opencode-ai\/sdk(\/[^"']*)?["']\)/g, replacement: 'require("@huimacode/sdk$1")' },
+  { pattern: /require\(["']@opencode-ai\/plugin(\/[^"']*)?["']\)/g, replacement: 'require("@huimacode/plugin$1")' },
 
   // Internal placeholder hostname used for in-process RPC (never resolved by DNS)
-  { pattern: /opencode\.internal/g, replacement: "kilo.internal" },
+  { pattern: /opencode\.internal/g, replacement: "huima.internal" },
 
   // In npx/npm commands
-  { pattern: /npx opencode-ai/g, replacement: "npx @kilocode/cli" },
-  { pattern: /npm install opencode-ai/g, replacement: "npm install @kilocode/cli" },
-  { pattern: /bun add opencode-ai/g, replacement: "bun add @kilocode/cli" },
+  { pattern: /npx opencode-ai/g, replacement: "npx @huimacode/cli" },
+  { pattern: /npm install opencode-ai/g, replacement: "npm install @huimacode/cli" },
+  { pattern: /bun add opencode-ai/g, replacement: "bun add @huimacode/cli" },
 
-  // SDK public API renames (Opencode → Kilo)
+  // SDK public API renames (Opencode → Huima)
   // Order matters: longer names first to avoid partial matches
-  { pattern: /OpencodeClientConfig/g, replacement: "KiloClientConfig" },
-  { pattern: /createOpencodeClient/g, replacement: "createKiloClient" },
-  { pattern: /createOpencodeServer/g, replacement: "createKiloServer" },
-  { pattern: /createOpencodeTui/g, replacement: "createKiloTui" },
-  { pattern: /OpencodeClient/g, replacement: "KiloClient" },
+  { pattern: /OpencodeClientConfig/g, replacement: "HuimaClientConfig" },
+  { pattern: /createOpencodeClient/g, replacement: "createHuimaClient" },
+  { pattern: /createOpencodeServer/g, replacement: "createHuimaServer" },
+  { pattern: /createOpencodeTui/g, replacement: "createHuimaTui" },
+  { pattern: /OpencodeClient/g, replacement: "HuimaClient" },
   // createOpencode (without suffix) needs negative lookahead to avoid matching createOpencodeClient
-  { pattern: /\bcreateOpencode\b(?!Client|Server|Tui)/g, replacement: "createKilo" },
+  { pattern: /\bcreateOpencode\b(?!Client|Server|Tui)/g, replacement: "createHuima" },
 
   // Branding: environment variables (exclude OPENCODE_API_KEY — upstream Zen SaaS key)
-  { pattern: /\bOPENCODE_(?!API_KEY\b)([A-Z_]+)\b/g, replacement: "KILO_$1" },
-  { pattern: /VITE_OPENCODE_/g, replacement: "VITE_KILO_" },
-  { pattern: /_EXTENSION_OPENCODE_/g, replacement: "_EXTENSION_KILO_" },
+  { pattern: /\bOPENCODE_(?!API_KEY\b)([A-Z_]+)\b/g, replacement: "HUIMA_$1" },
+  { pattern: /VITE_OPENCODE_/g, replacement: "VITE_HUIMA_" },
+  { pattern: /_EXTENSION_OPENCODE_/g, replacement: "_EXTENSION_HUIMA_" },
 
   // Branding: HTTP header prefix
-  { pattern: /x-opencode-/g, replacement: "x-kilo-" },
+  { pattern: /x-opencode-/g, replacement: "x-huima-" },
 
   // Branding: window global
-  { pattern: /window\.__OPENCODE__/g, replacement: "window.__KILO__" },
+  { pattern: /window\.__OPENCODE__/g, replacement: "window.__HUIMA__" },
 
   // Branding: database filename
-  { pattern: /opencode\.db/g, replacement: "kilo.db" },
+  { pattern: /opencode\.db/g, replacement: "huima.db" },
 ]
 
 /**

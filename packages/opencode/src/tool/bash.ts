@@ -22,7 +22,7 @@ import { ChildProcess } from "effect/unstable/process"
 import { ChildProcessSpawner } from "effect/unstable/process/ChildProcessSpawner"
 
 const MAX_METADATA_LENGTH = 30_000
-const DEFAULT_TIMEOUT = Flag.KILO_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS || 2 * 60 * 1000
+const DEFAULT_TIMEOUT = Flag.HUIMA_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS || 2 * 60 * 1000
 const PS = new Set(["powershell", "pwsh"])
 const CWD = new Set(["cd", "push-location", "set-location"])
 const FILES = new Set([
@@ -47,9 +47,9 @@ const FILES = new Set([
   "new-item",
   "rename-item",
 ])
-// kilocode_change start
+// huimacode_change start
 const READ = new Set(["cat", "get-content"])
-// kilocode_change end
+// huimacode_change end
 const FLAGS = new Set(["-destination", "-literalpath", "-path"])
 const SWITCHES = new Set(["-confirm", "-debug", "-force", "-nonewline", "-recurse", "-verbose", "-whatif"])
 
@@ -60,11 +60,11 @@ export const Parameters = Schema.Struct({
     description: `The working directory to run the command in. Defaults to the current directory. Use this instead of 'cd' commands.`,
   }),
   description: Schema.optional(Schema.String).annotate({
-    // kilocode_change
-    // kilocode_change start
+    // huimacode_change
+    // huimacode_change start
     description:
       "Recommended: a clear, concise description of what this command does in 5-10 words. Examples:\nInput: ls\nOutput: Lists files in current directory\n\nInput: git status\nOutput: Shows working tree status\n\nInput: npm install\nOutput: Installs package dependencies\n\nInput: mkdir foo\nOutput: Creates directory 'foo'",
-    // kilocode_change end
+    // huimacode_change end
   }),
 })
 
@@ -73,15 +73,15 @@ type Part = {
   text: string
 }
 
-// kilocode_change start
+// huimacode_change start
 type Access = "read" | "unknown"
-// kilocode_change end
+// huimacode_change end
 
 type Scan = {
   dirs: Set<string>
   patterns: Set<string>
   always: Set<string>
-  access: Access // kilocode_change
+  access: Access // huimacode_change
 }
 
 type Chunk = {
@@ -130,13 +130,13 @@ function source(node: Node) {
   return (node.parent?.type === "redirected_statement" ? node.parent.text : node.text).trim()
 }
 
-// kilocode_change start
+// huimacode_change start
 function access(cmd: string, node: Node): Access {
   if (!READ.has(cmd)) return "unknown"
   if (node.parent?.type === "redirected_statement") return "unknown"
   return "read"
 }
-// kilocode_change end
+// huimacode_change end
 
 function commands(node: Node) {
   return node.descendantsOfType("command").filter((child): child is Node => Boolean(child))
@@ -274,7 +274,7 @@ const parse = Effect.fn("BashTool.parse")(function* (command: string, ps: boolea
 })
 
 const ask = Effect.fn("BashTool.ask")(function* (ctx: Tool.Context, scan: Scan, command: string) {
-  // kilocode_change
+  // huimacode_change
   if (scan.dirs.size > 0) {
     const globs = Array.from(scan.dirs).map((dir) => {
       if (process.platform === "win32") return AppFileSystem.normalizePathPattern(path.join(dir, "*"))
@@ -284,7 +284,7 @@ const ask = Effect.fn("BashTool.ask")(function* (ctx: Tool.Context, scan: Scan, 
       permission: "external_directory",
       patterns: globs,
       always: globs,
-      metadata: scan.access === "read" ? { command, access: "read" } : {}, // kilocode_change
+      metadata: scan.access === "read" ? { command, access: "read" } : {}, // huimacode_change
     })
   }
 
@@ -293,7 +293,7 @@ const ask = Effect.fn("BashTool.ask")(function* (ctx: Tool.Context, scan: Scan, 
     permission: "bash",
     patterns: Array.from(scan.patterns),
     always: Array.from(scan.always),
-    metadata: { command }, // kilocode_change
+    metadata: { command }, // huimacode_change
   })
 })
 
@@ -386,31 +386,31 @@ export const BashTool = Tool.define(
         dirs: new Set<string>(),
         patterns: new Set<string>(),
         always: new Set<string>(),
-        access: "read", // kilocode_change
+        access: "read", // huimacode_change
       }
 
-      const nodes = commands(root) // kilocode_change
-      if (root.descendantsOfType("file_redirect").length > 0) scan.access = "unknown" // kilocode_change
-      // kilocode_change start
+      const nodes = commands(root) // huimacode_change
+      if (root.descendantsOfType("file_redirect").length > 0) scan.access = "unknown" // huimacode_change
+      // huimacode_change start
       if (nodes.some((node) => !READ.has((ps ? parts(node)[0]?.text.toLowerCase() : parts(node)[0]?.text) ?? ""))) {
         scan.access = "unknown"
       }
-      // kilocode_change end
+      // huimacode_change end
 
-      for (const node of nodes) { // kilocode_change
+      for (const node of nodes) { // huimacode_change
         const command = parts(node)
         const tokens = command.map((item) => item.text)
         const cmd = ps ? tokens[0]?.toLowerCase() : tokens[0]
 
         if (cmd && FILES.has(cmd)) {
-          const kind = access(cmd, node) // kilocode_change
+          const kind = access(cmd, node) // huimacode_change
           for (const arg of pathArgs(command, ps)) {
             const resolved = yield* argPath(arg, cwd, ps, shell)
             log.info("resolved path", { arg, resolved })
             if (!resolved || Instance.containsPath(resolved)) continue
             const dir = (yield* fs.isDir(resolved)) ? resolved : path.dirname(resolved)
             scan.dirs.add(dir)
-            if (kind !== "read") scan.access = "unknown" // kilocode_change
+            if (kind !== "read") scan.access = "unknown" // huimacode_change
           }
         }
 
@@ -627,13 +627,13 @@ export const BashTool = Tool.define(
               const ps = PS.has(name)
               const root = yield* parse(params.command, ps)
               const scan = yield* collect(root, cwd, ps, shell)
-              // kilocode_change start
+              // huimacode_change start
               if (!Instance.containsPath(cwd)) {
                 scan.dirs.add(cwd)
                 scan.access = "unknown"
               }
-              // kilocode_change end
-              yield* ask(ctx, scan, params.command) // kilocode_change
+              // huimacode_change end
+              yield* ask(ctx, scan, params.command) // huimacode_change
 
               return yield* run(
                 {
@@ -643,7 +643,7 @@ export const BashTool = Tool.define(
                   cwd,
                   env: yield* shellEnv(ctx, cwd),
                   timeout,
-                  description: params.description ?? params.command, // kilocode_change
+                  description: params.description ?? params.command, // huimacode_change
                 },
                 ctx,
               )

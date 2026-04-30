@@ -25,7 +25,7 @@ const Query = Schema.Struct({
 
 const Headers = Schema.Struct({
   authorization: Schema.optional(Schema.String),
-  "x-kilo-directory": Schema.optional(Schema.String),
+  "x-huima-directory": Schema.optional(Schema.String),
 })
 
 function decode(input: string) {
@@ -72,13 +72,13 @@ const auth = Layer.succeed(
   Authorization.of({
     basic: (effect, { credential }) =>
       Effect.gen(function* () {
-        if (!Flag.KILO_SERVER_PASSWORD) return yield* effect
+        if (!Flag.HUIMA_SERVER_PASSWORD) return yield* effect
 
-        const user = Flag.KILO_SERVER_USERNAME ?? "opencode"
+        const user = Flag.HUIMA_SERVER_USERNAME ?? "opencode"
         if (credential.username !== user) {
           return yield* new Unauthorized({ message: "Unauthorized" })
         }
-        if (Redacted.value(credential.password) !== Flag.KILO_SERVER_PASSWORD) {
+        if (Redacted.value(credential.password) !== Flag.HUIMA_SERVER_PASSWORD) {
           return yield* new Unauthorized({ message: "Unauthorized" })
         }
         return yield* effect
@@ -92,7 +92,7 @@ const instance = HttpRouter.middleware()(
       Effect.gen(function* () {
         const query = yield* HttpServerRequest.schemaSearchParams(Query)
         const headers = yield* HttpServerRequest.schemaHeaders(Headers)
-        const raw = query.directory || headers["x-kilo-directory"] || process.cwd()
+        const raw = query.directory || headers["x-huima-directory"] || process.cwd()
         const workspace = query.workspace || undefined
         const ctx = yield* Effect.promise(() =>
           Instance.provide({

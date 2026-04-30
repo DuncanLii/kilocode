@@ -20,8 +20,8 @@ on:
 
 jobs:
   check-annotations:
-    name: Check kilocode_change annotations
-    if: github.repository == 'Kilo-Org/kilocode'
+    name: Check huimacode_change annotations
+    if: github.repository == 'Huima-Org/huimacode'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - name: Check kilocode_change annotations in shared upstream files
+      - name: Check huimacode_change annotations in shared upstream files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |

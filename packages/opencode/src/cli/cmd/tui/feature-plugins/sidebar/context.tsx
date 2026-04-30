@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "@kilocode/sdk/v2"
-import type { TuiPlugin, TuiPluginApi, TuiPluginModule } from "@kilocode/plugin/tui"
+import type { AssistantMessage } from "@huimacode/sdk/v2"
+import type { TuiPlugin, TuiPluginApi, TuiPluginModule } from "@huimacode/plugin/tui"
 import { createMemo } from "solid-js"
 
 const id = "internal:sidebar-context"

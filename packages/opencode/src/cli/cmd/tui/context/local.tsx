@@ -10,7 +10,7 @@ import { iife } from "@/util/iife"
 import { useToast } from "../ui/toast"
 import { useArgs } from "./args"
 import { useSDK } from "./sdk"
-import { useProject } from "./project" // kilocode_change
+import { useProject } from "./project" // huimacode_change
 import { RGBA } from "@opentui/core"
 import { Filesystem } from "@/util"
 
@@ -27,7 +27,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
   init: () => {
     const sync = useSync()
     const sdk = useSDK()
-    const project = useProject() // kilocode_change
+    const project = useProject() // huimacode_change
     const toast = useToast()
 
     function isModelValid(model: { providerID: string; modelID: string }) {
@@ -64,13 +64,13 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           return agents()
         },
         current() {
-          // kilocode_change start - fall back to first agent when current is removed (e.g. org switch)
+          // huimacode_change start - fall back to first agent when current is removed (e.g. org switch)
           const found = agents().find((x) => x.name === agentStore.current)
           if (found) return found
           const fallback = agents().at(0)
           if (fallback) setAgentStore("current", fallback.name)
           return fallback
-          // kilocode_change end
+          // huimacode_change end
         },
         set(name: string) {
           if (!agents().some((x) => x.name === name))
@@ -89,7 +89,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
             if (next < 0) next = agents().length - 1
             if (next >= agents().length) next = 0
             const value = agents()[next]
-            if (!value) return // kilocode_change - guard against empty agent list during org switch
+            if (!value) return // huimacode_change - guard against empty agent list during org switch
             setAgentStore("current", value.name)
           })
         },
@@ -112,7 +112,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
     const model = iife(() => {
       const [modelStore, setModelStore] = createStore<{
         ready: boolean
-        // kilocode_change start - persisted picks plus process-local overrides
+        // huimacode_change start - persisted picks plus process-local overrides
         model: Record<
           string,
           | {
@@ -129,7 +129,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
             }
           | undefined
         >
-        // kilocode_change end
+        // huimacode_change end
         recent: {
           providerID: string
           modelID: string
@@ -142,7 +142,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       }>({
         ready: false,
         model: {},
-        override: {}, // kilocode_change
+        override: {}, // huimacode_change
         recent: [],
         favorite: [],
         variant: {},
@@ -153,7 +153,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         pending: false,
       }
 
-      // kilocode_change start - keep configured-agent selections process-local
+      // huimacode_change start - keep configured-agent selections process-local
       const scope = createMemo(() => project.workspace.current() ?? project.instance.directory())
 
       function key(name: string) {
@@ -172,7 +172,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         }
         clear(name)
       }
-      // kilocode_change end
+      // huimacode_change end
 
       function save() {
         if (!modelStore.ready) {
@@ -181,7 +181,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         }
         state.pending = false
         Filesystem.writeJson(filePath, {
-          model: modelStore.model, // kilocode_change
+          model: modelStore.model, // huimacode_change
           recent: modelStore.recent,
           favorite: modelStore.favorite,
           variant: modelStore.variant,
@@ -192,7 +192,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         .then((x: any) => {
           if (Array.isArray(x.recent)) setModelStore("recent", x.recent)
           if (Array.isArray(x.favorite)) setModelStore("favorite", x.favorite)
-          if (typeof x.model === "object" && x.model !== null) setModelStore("model", x.model) // kilocode_change
+          if (typeof x.model === "object" && x.model !== null) setModelStore("model", x.model) // huimacode_change
           if (typeof x.variant === "object" && x.variant !== null) setModelStore("variant", x.variant)
         })
         .catch(() => {})
@@ -243,8 +243,8 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
 
       const currentModel = createMemo(() => {
         const a = agent.current()
-        if (!a) return fallbackModel() // kilocode_change - guard against empty agent list
-        // kilocode_change start - configured models beat stale persisted picks
+        if (!a) return fallbackModel() // huimacode_change - guard against empty agent list
+        // huimacode_change start - configured models beat stale persisted picks
         return (
           getFirstValidModel(
             () => a && modelStore.override[key(a.name)],
@@ -253,7 +253,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
             fallbackModel,
           ) ?? undefined
         )
-        // kilocode_change end
+        // huimacode_change end
       })
 
       return {
@@ -261,11 +261,11 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         get ready() {
           return modelStore.ready
         },
-        // kilocode_change start - expose persisted per-agent pick separately from overrides
+        // huimacode_change start - expose persisted per-agent pick separately from overrides
         saved(name: string) {
           return modelStore.model[name]
         },
-        // kilocode_change end
+        // huimacode_change end
         recent() {
           return modelStore.recent
         },
@@ -302,8 +302,8 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           if (!val) return
           const a = agent.current()
           if (!a) return
-          apply(a.name, val, !a.model) // kilocode_change
-          save() // kilocode_change
+          apply(a.name, val, !a.model) // huimacode_change
+          save() // huimacode_change
         },
         cycleFavorite(direction: 1 | -1) {
           const favorites = modelStore.favorite.filter((item) => isModelValid(item))
@@ -331,7 +331,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           if (!next) return
           const a = agent.current()
           if (!a) return
-          apply(a.name, next, !a.model) // kilocode_change
+          apply(a.name, next, !a.model) // huimacode_change
           const uniq = uniqueBy([next, ...modelStore.recent], (x) => `${x.providerID}/${x.modelID}`)
           if (uniq.length > 10) uniq.pop()
           setModelStore(
@@ -352,7 +352,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
             }
             const a = agent.current()
             if (!a) return
-            apply(a.name, model, !a.model) // kilocode_change
+            apply(a.name, model, !a.model) // huimacode_change
             if (options?.recent) {
               const uniq = uniqueBy([model, ...modelStore.recent], (x) => `${x.providerID}/${x.modelID}`)
               if (uniq.length > 10) uniq.pop()
@@ -361,7 +361,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
                 uniq.map((x) => ({ providerID: x.providerID, modelID: x.modelID })),
               )
             }
-            save() // kilocode_change
+            save() // huimacode_change
           })
         },
         toggleFavorite(model: { providerID: string; modelID: string }) {
@@ -451,9 +451,9 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       },
     }
 
-    // kilocode_change - validate configured agent model when agent changes
+    // huimacode_change - validate configured agent model when agent changes
     createEffect(() => {
-      // kilocode_change start - configured models resolve directly without persistence
+      // huimacode_change start - configured models resolve directly without persistence
       if (!model.ready) return
       const value = agent.current()
       if (!value) return // guard against empty agent list during org switch
@@ -464,7 +464,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         message: `Agent ${value.name}'s configured model ${value.model.providerID}/${value.model.modelID} is not valid`,
         duration: 3000,
       })
-      // kilocode_change end
+      // huimacode_change end
     })
 
     const result = {

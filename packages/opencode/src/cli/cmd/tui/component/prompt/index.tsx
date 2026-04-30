@@ -26,7 +26,7 @@ import { useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
 import * as Editor from "@tui/util/editor"
 import { useExit } from "../../context/exit"
 import * as Clipboard from "../../util/clipboard"
-import type { AssistantMessage, FilePart, UserMessage } from "@kilocode/sdk/v2"
+import type { AssistantMessage, FilePart, UserMessage } from "@huimacode/sdk/v2"
 import { TuiEvent } from "../../event"
 import { iife } from "@/util/iife"
 import { Locale } from "@/util"
@@ -205,7 +205,7 @@ export function Prompt(props: PromptProps) {
     mode: "normal" | "shell"
     extmarkToPartIndex: Map<number, number>
     interrupt: number
-    exitPress: number // kilocode_change - track double ctrl+c to exit
+    exitPress: number // huimacode_change - track double ctrl+c to exit
     placeholder: number
   }>({
     placeholder: randomIndex(list().length),
@@ -216,7 +216,7 @@ export function Prompt(props: PromptProps) {
     mode: "normal",
     extmarkToPartIndex: new Map(),
     interrupt: 0,
-    exitPress: 0, // kilocode_change
+    exitPress: 0, // huimacode_change
   })
 
   createEffect(
@@ -229,7 +229,7 @@ export function Prompt(props: PromptProps) {
     ),
   )
 
-  // kilocode_change start - sync local agent/model whenever newest user message changes
+  // huimacode_change start - sync local agent/model whenever newest user message changes
   let syncedKey: string | undefined
   createEffect(() => {
     const sessionID = props.sessionID
@@ -251,7 +251,7 @@ export function Prompt(props: PromptProps) {
       }
     }
   })
-  // kilocode_change end
+  // huimacode_change end
 
   command.register(() => {
     return [
@@ -493,13 +493,13 @@ export function Prompt(props: PromptProps) {
     props.ref?.(undefined)
   })
 
-  // kilocode_change start - close autocomplete while blocking overlays hide the prompt
+  // huimacode_change start - close autocomplete while blocking overlays hide the prompt
   createEffect(() => {
     if (props.visible === false || props.disabled) {
       auto()?.dismiss()
     }
   })
-  // kilocode_change end
+  // huimacode_change end
 
   createEffect(() => {
     if (!input || input.isDestroyed) return
@@ -781,7 +781,7 @@ export function Prompt(props: PromptProps) {
     if (store.mode === "shell") {
       void sdk.client.session.shell({
         sessionID,
-        agent: local.agent.current()?.name ?? "", // kilocode_change
+        agent: local.agent.current()?.name ?? "", // huimacode_change
         model: {
           providerID: selectedModel.providerID,
           modelID: selectedModel.modelID,
@@ -808,7 +808,7 @@ export function Prompt(props: PromptProps) {
         sessionID,
         command: command.slice(1),
         arguments: args,
-        agent: local.agent.current()?.name ?? "", // kilocode_change
+        agent: local.agent.current()?.name ?? "", // huimacode_change
         model: `${selectedModel.providerID}/${selectedModel.modelID}`,
         messageID,
         variant,
@@ -825,7 +825,7 @@ export function Prompt(props: PromptProps) {
           sessionID,
           ...selectedModel,
           messageID,
-          agent: local.agent.current()?.name ?? "", // kilocode_change
+          agent: local.agent.current()?.name ?? "", // huimacode_change
           model: selectedModel,
           variant,
           parts: [
@@ -840,7 +840,7 @@ export function Prompt(props: PromptProps) {
         })
         .catch(() => {})
     }
-    toast.dismiss() // kilocode_change - dismiss persistent config warning on first submit
+    toast.dismiss() // huimacode_change - dismiss persistent config warning on first submit
     history.append({
       ...store.prompt,
       mode: currentMode,
@@ -953,7 +953,7 @@ export function Prompt(props: PromptProps) {
     if (store.mode === "shell") return theme.primary
     const agent = local.agent.current()
     if (!agent) return theme.border
-    return local.agent.color(agent.name ?? "") // kilocode_change
+    return local.agent.color(agent.name ?? "") // huimacode_change
   })
 
   const showVariant = createMemo(() => {
@@ -984,7 +984,7 @@ export function Prompt(props: PromptProps) {
 
   const spinnerDef = createMemo(() => {
     const agent = local.agent.current()
-    const color = agent ? local.agent.color(agent.name ?? "") : theme.border // kilocode_change
+    const color = agent ? local.agent.color(agent.name ?? "") : theme.border // huimacode_change
     return {
       frames: createFrames({
         color,
@@ -1058,11 +1058,11 @@ export function Prompt(props: PromptProps) {
                 autocomplete.onInput(value)
                 syncExtmarksWithPromptParts()
               }}
-              // kilocode_change start
+              // huimacode_change start
               onCursorChange={() => {
                 if (store.mode === "normal") autocomplete.onCursorChange()
               }}
-              // kilocode_change end
+              // huimacode_change end
               keyBindings={textareaKeybindings()}
               onKeyDown={async (e) => {
                 if (props.disabled) {
@@ -1097,7 +1097,7 @@ export function Prompt(props: PromptProps) {
                 }
                 if (keybind.match("app_exit", e)) {
                   if (store.prompt.input === "") {
-                    // kilocode_change start - double ctrl+c to exit, single ctrl+d exits immediately
+                    // huimacode_change start - double ctrl+c to exit, single ctrl+d exits immediately
                     if (e.ctrl && e.name === "c") {
                       setStore("exitPress", store.exitPress + 1)
                       setTimeout(() => {
@@ -1111,7 +1111,7 @@ export function Prompt(props: PromptProps) {
                       e.preventDefault()
                       return
                     }
-                    // kilocode_change end
+                    // huimacode_change end
                     await exit()
                     // Don't preventDefault - let textarea potentially handle the event
                     e.preventDefault()
@@ -1227,7 +1227,7 @@ export function Prompt(props: PromptProps) {
 
                 const lineCount = (pastedContent.match(/\n/g)?.length ?? 0) + 1
                 if (
-                  (lineCount >= 5 || pastedContent.length > 800) && // kilocode_change #7252 delay paste summary
+                  (lineCount >= 5 || pastedContent.length > 800) && // huimacode_change #7252 delay paste summary
                   !sync.data.config.experimental?.disable_paste_summary
                 ) {
                   pasteText(pastedContent, `[Pasted ~${lineCount} lines]`)
@@ -1267,12 +1267,12 @@ export function Prompt(props: PromptProps) {
                   {(agent) => (
                     <>
                       <text fg={fadeColor(highlight(), agentMetaAlpha())}>
-                        {/* kilocode_change start */}
+                        {/* huimacode_change start */}
                         {store.mode === "shell"
                           ? "Shell"
                           : (local.agent.current()?.displayName ??
                             Locale.titlecase(local.agent.current()?.name ?? ""))}{" "}
-                        {/* kilocode_change end */}
+                        {/* huimacode_change end */}
                       </text>
                       <Show when={store.mode === "normal"}>
                         <box flexDirection="row" gap={1}>
@@ -1308,7 +1308,7 @@ export function Prompt(props: PromptProps) {
         </box>
         <box
           height={1}
-          flexShrink={0} // kilocode_change - prevent border box from shrinking in narrow terminals (#6309)
+          flexShrink={0} // huimacode_change - prevent border box from shrinking in narrow terminals (#6309)
           border={["left"]}
           borderColor={borderHighlight()}
           customBorderChars={{
@@ -1416,13 +1416,13 @@ export function Prompt(props: PromptProps) {
           </Show>
           <Show when={status().type !== "retry"}>
             <box gap={2} flexDirection="row">
-              {/* kilocode_change start - show "ctrl+c again to exit" hint */}
+              {/* huimacode_change start - show "ctrl+c again to exit" hint */}
               <Show when={store.exitPress > 0}>
                 <text fg={theme.primary}>
                   ctrl+c <span style={{ fg: theme.primary }}>again to exit</span>
                 </text>
               </Show>
-              {/* kilocode_change end */}
+              {/* huimacode_change end */}
               <Show when={editorFileLabelDisplay()}>{(file) => <text fg={theme.secondary}>{file()}</text>}</Show>
               <Switch>
                 <Match when={store.mode === "normal"}>

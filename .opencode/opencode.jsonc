@@ -1,10 +1,10 @@
 {
-  "$schema": "https://app.kilo.ai/config.json",
+  "$schema": "https://app.huima.ai/config.json",
   // "enterprise": {
   //   "url": "https://enterprise.dev.opencode.ai",
   // },
   "provider": {
-    "kilo": {
+    "huima": {
       "options": {},
     },
   },

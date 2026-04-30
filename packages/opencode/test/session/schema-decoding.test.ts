@@ -64,7 +64,7 @@ describe("Session.Info", () => {
         additions: 10,
         deletions: 5,
         files: 2,
-        // kilocode_change - summary.diffs uses SummaryFileDiff (patch omitted) in kilo
+        // huimacode_change - summary.diffs uses SummaryFileDiff (patch omitted) in huima
         diffs: [{ additions: 1, deletions: 0, file: "a.ts" }],
       },
       share: { url: "https://share.example.com/s/1" },

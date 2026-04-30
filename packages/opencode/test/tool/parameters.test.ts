@@ -77,11 +77,11 @@ describe("tool parameters", () => {
       expect(parsed.timeout).toBe(5000)
       expect(parsed.workdir).toBe("/tmp")
     })
-    // kilocode_change start - description is optional in kilo (see bash.ts Parameters)
-    test("accepts missing description (optional in kilo)", () => {
+    // huimacode_change start - description is optional in huima (see bash.ts Parameters)
+    test("accepts missing description (optional in huima)", () => {
       expect(accepts(Bash, { command: "ls" })).toBe(true)
     })
-    // kilocode_change end
+    // huimacode_change end
     test("rejects missing command", () => {
       expect(accepts(Bash, { description: "list" })).toBe(false)
     })

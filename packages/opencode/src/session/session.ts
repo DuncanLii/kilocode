@@ -8,7 +8,7 @@ import { type ProviderMetadata, type LanguageModelUsage } from "ai"
 import { Flag } from "../flag/flag"
 import { InstallationVersion } from "../installation/version"
 
-import { Database, NotFoundError, eq, and, gte, isNull, desc, like } from "../storage" // kilocode_change - listGlobal delegated to KiloSession
+import { Database, NotFoundError, eq, and, gte, isNull, desc, like } from "../storage" // huimacode_change - listGlobal delegated to HuimaSession
 import { SyncEvent } from "../sync"
 import { PartTable, SessionTable } from "./session.sql"
 import { Storage } from "@/storage"
@@ -24,11 +24,11 @@ import { SessionID, MessageID, PartID } from "./schema"
 import type { Provider } from "@/provider"
 import { Permission } from "@/permission"
 import { Global } from "@/global"
-// kilocode_change start - legacy promise helpers + kilocode extensions
+// huimacode_change start - legacy promise helpers + huimacode extensions
 import { makeRuntime } from "@/effect/run-service"
-import { KiloSession, kiloSessionFork } from "@/kilocode/session"
+import { HuimaSession, huimaSessionFork } from "@/huimacode/session"
 import { fn } from "@/util/fn"
-// kilocode_change end
+// huimacode_change end
 import { Effect, Layer, Option, Context, Schema, Types } from "effect"
 import { zod } from "@/util/effect-zod"
 import { withStatics } from "@/util/schema"
@@ -122,7 +122,7 @@ const Summary = Schema.Struct({
   additions: Schema.Number,
   deletions: Schema.Number,
   files: Schema.Number,
-  diffs: Schema.optional(Schema.Array(Snapshot.SummaryFileDiff)), // kilocode_change
+  diffs: Schema.optional(Schema.Array(Snapshot.SummaryFileDiff)), // huimacode_change
 })
 
 const Share = Schema.Struct({
@@ -174,7 +174,7 @@ export type ProjectInfo = Types.DeepMutable<Schema.Schema.Type<typeof ProjectInf
 export const GlobalInfo = Schema.Struct({
   ...Info.fields,
   project: Schema.NullOr(ProjectInfo),
-  worktreeName: Schema.optional(Schema.String), // kilocode_change - basename of the specific worktree directory
+  worktreeName: Schema.optional(Schema.String), // huimacode_change - basename of the specific worktree directory
 })
   .annotate({ identifier: "GlobalSession" })
   .pipe(withStatics((s) => ({ zod: zod(s) })))
@@ -185,7 +185,7 @@ export const CreateInput = Schema.optional(
     parentID: Schema.optional(SessionID),
     title: Schema.optional(Schema.String),
     permission: Schema.optional(Permission.Ruleset),
-    platform: Schema.optional(Schema.String), // kilocode_change - per-session platform override for telemetry attribution
+    platform: Schema.optional(Schema.String), // huimacode_change - per-session platform override for telemetry attribution
     workspaceID: Schema.optional(WorkspaceID),
   }),
 ).pipe(withStatics((s) => ({ zod: zod(s) })))
@@ -292,15 +292,15 @@ export const Event = {
       error: MessageV2.Assistant.fields.error,
     }),
   ),
-  // kilocode_change start
-  TurnOpen: KiloSession.Event.TurnOpen,
-  TurnClose: KiloSession.Event.TurnClose,
-  // kilocode_change end
+  // huimacode_change start
+  TurnOpen: HuimaSession.Event.TurnOpen,
+  TurnClose: HuimaSession.Event.TurnClose,
+  // huimacode_change end
 }
 
 export function plan(input: { slug: string; time: { created: number } }) {
   const base = Instance.project.vcs
-    ? path.join(Instance.worktree, ".kilo", "plans") // kilocode_change
+    ? path.join(Instance.worktree, ".huima", "plans") // huimacode_change
     : path.join(Global.Path.data, "plans")
   return path.join(base, [input.time.created, input.slug].join("-") + ".md")
 }
@@ -309,7 +309,7 @@ export const getUsage = (input: {
   model: Provider.Model
   usage: LanguageModelUsage
   metadata?: ProviderMetadata
-  provider?: Provider.Info // kilocode_change
+  provider?: Provider.Info // huimacode_change
 }) => {
   const safe = (value: number) => {
     if (!Number.isFinite(value)) return 0
@@ -355,14 +355,14 @@ export const getUsage = (input: {
     },
   }
 
-  // kilocode_change start - Use provider-reported cost when available for OpenRouter/Kilo
-  const reported = KiloSession.providerCost({
+  // huimacode_change start - Use provider-reported cost when available for OpenRouter/Huima
+  const reported = HuimaSession.providerCost({
     metadata: input.metadata,
     provider: input.provider,
     providerID: input.model.providerID,
   })
   if (reported !== undefined) return { cost: safe(reported), tokens }
-  // kilocode_change end
+  // huimacode_change end
 
   const costInfo =
     input.model.cost?.experimentalOver200K && tokens.input + tokens.cache.read > 200_000
@@ -395,7 +395,7 @@ export interface Interface {
     parentID?: SessionID
     title?: string
     permission?: Permission.Ruleset
-    platform?: string // kilocode_change - per-session platform override for telemetry attribution
+    platform?: string // huimacode_change - per-session platform override for telemetry attribution
     workspaceID?: WorkspaceID
   }) => Effect.Effect<Info>
   readonly fork: (input: { sessionID: SessionID; messageID?: MessageID }) => Effect.Effect<Info>
@@ -479,7 +479,7 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
 
       yield* Effect.sync(() => SyncEvent.run(Event.Created, { sessionID: result.id, info: result }))
 
-      if (!Flag.KILO_EXPERIMENTAL_WORKSPACES) {
+      if (!Flag.HUIMA_EXPERIMENTAL_WORKSPACES) {
         // This only exist for backwards compatibility. We should not be
         // manually publishing this event; it is a sync event now
         yield* bus.publish(Event.Updated, {
@@ -497,7 +497,7 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
       return fromRow(row)
     })
 
-    // kilocode_change start - scope by project_id when instance context is available
+    // huimacode_change start - scope by project_id when instance context is available
     const children = Effect.fn("Session.children")(function* (parentID: SessionID) {
       const ctx = yield* Effect.try({ try: () => Instance.current, catch: () => undefined }).pipe(Effect.option)
       const conditions = [eq(SessionTable.parent_id, parentID)]
@@ -511,7 +511,7 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
       )
       return rows.map(fromRow)
     })
-    // kilocode_change end
+    // huimacode_change end
 
     const remove: Interface["remove"] = Effect.fnUntraced(function* (sessionID: SessionID) {
       try {
@@ -530,15 +530,15 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
           Effect.catchCause(() => Effect.succeed(false)),
         )
 
-        // kilocode_change start
-        yield* Effect.promise(() => KiloSession.removeSession(sessionID)).pipe(Effect.ignore)
-        KiloSession.clearPlatformOverride(sessionID)
+        // huimacode_change start
+        yield* Effect.promise(() => HuimaSession.removeSession(sessionID)).pipe(Effect.ignore)
+        HuimaSession.clearPlatformOverride(sessionID)
         if (hasInstance) {
           void Promise.all([import("@/effect/app-runtime"), import("./run-state")]).then(([app, run]) =>
             app.AppRuntime.runPromise(run.SessionRunState.Service.use((svc) => svc.cancel(sessionID))).catch(() => {}),
           )
         }
-        // kilocode_change end
+        // huimacode_change end
         yield* Effect.sync(() => {
           SyncEvent.run(Event.Deleted, { sessionID, info: session }, { publish: hasInstance })
           SyncEvent.remove(sessionID)
@@ -550,22 +550,22 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
 
     const updateMessage = <T extends MessageV2.Info>(msg: T): Effect.Effect<T> =>
       Effect.gen(function* () {
-        // kilocode_change start - ignore FK errors when session was deleted while processor was still running
+        // huimacode_change start - ignore FK errors when session was deleted while processor was still running
         yield* Effect.sync(() =>
-          KiloSession.runSyncSafe(
+          HuimaSession.runSyncSafe(
             () => SyncEvent.run(MessageV2.Event.Updated, { sessionID: msg.sessionID, info: msg }),
             { type: "message update", id: msg.id, sessionID: msg.sessionID },
           ),
         )
-        // kilocode_change end
+        // huimacode_change end
         return msg
       }).pipe(Effect.withSpan("Session.updateMessage"))
 
     const updatePart = <T extends MessageV2.Part>(part: T): Effect.Effect<T> =>
       Effect.gen(function* () {
-        // kilocode_change start - ignore FK errors when session was deleted while processor was still running
+        // huimacode_change start - ignore FK errors when session was deleted while processor was still running
         yield* Effect.sync(() =>
-          KiloSession.runSyncSafe(
+          HuimaSession.runSyncSafe(
             () =>
               SyncEvent.run(MessageV2.Event.PartUpdated, {
                 sessionID: part.sessionID,
@@ -575,7 +575,7 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
             { type: "part update", id: part.id, sessionID: part.sessionID },
           ),
         )
-        // kilocode_change end
+        // huimacode_change end
         return part
       }).pipe(Effect.withSpan("Session.updatePart"))
 
@@ -606,7 +606,7 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
       parentID?: SessionID
       title?: string
       permission?: Permission.Ruleset
-      platform?: string // kilocode_change - per-session platform override for telemetry attribution
+      platform?: string // huimacode_change - per-session platform override for telemetry attribution
       workspaceID?: WorkspaceID
     }) {
       const directory = yield* InstanceState.directory
@@ -616,13 +616,13 @@ export const layer: Layer.Layer<Service, never, Bus.Service | Storage.Service> =
         directory,
         title: input?.title,
         permission: input?.permission,
-        workspaceID: input?.workspaceID ?? workspace, // kilocode_change - allow explicit override
+        workspaceID: input?.workspaceID ?? workspace, // huimacode_change - allow explicit override
       })
-      // kilocode_change start - store platform override for session ingest
+      // huimacode_change start - store platform override for session ingest
       if (input?.platform) {
-        KiloSession.setPlatformOverride(session.id, input.platform)
+        HuimaSession.setPlatformOverride(session.id, input.platform)
       }
-      // kilocode_change end
+      // huimacode_change end
       return session
     })
 
@@ -803,18 +803,18 @@ export function* list(input?: {
   limit?: number
 }) {
   const project = Instance.project
-  const conditions = KiloSession.filters({ projectID: project.id, directory: input?.directory }) // kilocode_change
+  const conditions = HuimaSession.filters({ projectID: project.id, directory: input?.directory }) // huimacode_change
 
   if (input?.workspaceID) {
     conditions.push(eq(SessionTable.workspace_id, input.workspaceID))
   }
-  // kilocode_change start - directory filtering handled by KiloSession.filters above
-  // if (!Flag.KILO_EXPERIMENTAL_WORKSPACES) {
+  // huimacode_change start - directory filtering handled by HuimaSession.filters above
+  // if (!Flag.HUIMA_EXPERIMENTAL_WORKSPACES) {
   //   if (input?.directory) {
   //     conditions.push(eq(SessionTable.directory, input.directory))
   //   }
   // }
-  // kilocode_change end
+  // huimacode_change end
 
   if (input?.roots) {
     conditions.push(isNull(SessionTable.parent_id))
@@ -842,7 +842,7 @@ export function* list(input?: {
   }
 }
 
-// kilocode_change start - delegate to KiloSession.listGlobal (adds projectID worktree family + directories[])
+// huimacode_change start - delegate to HuimaSession.listGlobal (adds projectID worktree family + directories[])
 export function* listGlobal(input?: {
   projectID?: string
   directory?: string
@@ -854,11 +854,11 @@ export function* listGlobal(input?: {
   limit?: number
   archived?: boolean
 }) {
-  yield* KiloSession.listGlobal<GlobalInfo>({ ...input, fromRow })
+  yield* HuimaSession.listGlobal<GlobalInfo>({ ...input, fromRow })
 }
-// kilocode_change end
+// huimacode_change end
 
-// kilocode_change start - keep legacy promise helpers for Kilo callsites
+// huimacode_change start - keep legacy promise helpers for Huima callsites
 const { runPromise } = makeRuntime(Service, defaultLayer)
 
 const decodeCreate = Schema.decodeUnknownSync(CreateInput)
@@ -872,7 +872,7 @@ const decodeChildren = Schema.decodeUnknownSync(ChildrenInput)
 const decodeRemove = Schema.decodeUnknownSync(RemoveInput)
 
 export const create = (input?: CreateInput) => runPromise((svc) => svc.create(decodeCreate(input) as CreateInput))
-export const fork = kiloSessionFork
+export const fork = huimaSessionFork
 export const get = (id: SessionID) => runPromise((svc) => svc.get(decodeGet(id)))
 export const setTitle = (input: { sessionID: SessionID; title: string }) =>
   runPromise((svc) => svc.setTitle(decodeSetTitle(input)))
@@ -893,7 +893,7 @@ export const messages = (input: { sessionID: SessionID; limit?: number }) =>
 export const children = (id: SessionID) => runPromise((svc) => svc.children(decodeChildren(id)))
 export const remove = (id: SessionID) => runPromise((svc) => svc.remove(decodeRemove(id)))
 export async function updateMessage<T extends MessageV2.Info>(msg: T): Promise<T> {
-  MessageV2.Info.zod.parse(msg) // kilocode_change
+  MessageV2.Info.zod.parse(msg) // huimacode_change
   return runPromise((svc) => svc.updateMessage(msg))
 }
 
@@ -907,7 +907,7 @@ export const removePart = fn(
 )
 
 export async function updatePart<T extends MessageV2.Part>(part: T): Promise<T> {
-  MessageV2.Part.zod.parse(part) // kilocode_change
+  MessageV2.Part.zod.parse(part) // huimacode_change
   return runPromise((svc) => svc.updatePart(part))
 }
 
@@ -921,4 +921,4 @@ export const updatePartDelta = fn(
   }),
   (input) => runPromise((svc) => svc.updatePartDelta(input)),
 )
-// kilocode_change end
+// huimacode_change end

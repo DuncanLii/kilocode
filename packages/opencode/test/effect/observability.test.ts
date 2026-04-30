@@ -2,14 +2,14 @@ import { afterEach, describe, expect, test } from "bun:test"
 import { resource } from "../../src/effect/observability"
 
 const otelResourceAttributes = process.env.OTEL_RESOURCE_ATTRIBUTES
-const opencodeClient = process.env.KILO_CLIENT
+const opencodeClient = process.env.HUIMA_CLIENT
 
 afterEach(() => {
   if (otelResourceAttributes === undefined) delete process.env.OTEL_RESOURCE_ATTRIBUTES
   else process.env.OTEL_RESOURCE_ATTRIBUTES = otelResourceAttributes
 
-  if (opencodeClient === undefined) delete process.env.KILO_CLIENT
-  else process.env.KILO_CLIENT = opencodeClient
+  if (opencodeClient === undefined) delete process.env.HUIMA_CLIENT
+  else process.env.HUIMA_CLIENT = opencodeClient
 })
 
 describe("resource", () => {
@@ -33,7 +33,7 @@ describe("resource", () => {
   })
 
   test("keeps built-in attributes when env values conflict", () => {
-    process.env.KILO_CLIENT = "cli"
+    process.env.HUIMA_CLIENT = "cli"
     process.env.OTEL_RESOURCE_ATTRIBUTES =
       "opencode.client=web,service.instance.id=override,service.namespace=anomalyco"
 

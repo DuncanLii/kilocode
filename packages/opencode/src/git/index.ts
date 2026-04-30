@@ -1,7 +1,7 @@
 import * as CrossSpawnSpawner from "@/effect/cross-spawn-spawner"
 import { Effect, Layer, Context, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
-import { makeRuntime } from "@/effect/run-service" // kilocode_change
+import { makeRuntime } from "@/effect/run-service" // huimacode_change
 
 const cfg = [
   "--no-optional-locks",
@@ -258,9 +258,9 @@ export const layer = Layer.effect(
 
 export const defaultLayer = layer.pipe(Layer.provide(CrossSpawnSpawner.defaultLayer))
 
-// kilocode_change start - legacy promise helpers for Kilo callsites
+// huimacode_change start - legacy promise helpers for Huima callsites
 const { runPromise } = makeRuntime(Service, defaultLayer)
 export const run = (args: string[], opts: Options) => runPromise((svc) => svc.run(args, opts))
-// kilocode_change end
+// huimacode_change end
 
 export * as Git from "."

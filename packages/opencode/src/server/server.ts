@@ -16,7 +16,7 @@ import { GlobalRoutes } from "./routes/global"
 import { WorkspaceRouterMiddleware } from "./workspace"
 import { InstanceMiddleware } from "./routes/instance/middleware"
 import { WorkspaceRoutes } from "./routes/control/workspace"
-import * as KiloServer from "@/kilocode/server/server" // kilocode_change
+import * as HuimaServer from "@/huimacode/server/server" // huimacode_change
 import { ExperimentalHttpApiServer } from "./routes/instance/httpapi/server"
 import { WorkspacePaths } from "./routes/instance/httpapi/workspace"
 import { Context } from "effect"
@@ -48,10 +48,10 @@ function create(opts: { cors?: string[] }) {
 
   const runtime = adapter.create(app)
 
-  if (Flag.KILO_WORKSPACE_ID) {
+  if (Flag.HUIMA_WORKSPACE_ID) {
     return {
       app: app
-        .use(InstanceMiddleware(Flag.KILO_WORKSPACE_ID ? WorkspaceID.make(Flag.KILO_WORKSPACE_ID) : undefined))
+        .use(InstanceMiddleware(Flag.HUIMA_WORKSPACE_ID ? WorkspaceID.make(Flag.HUIMA_WORKSPACE_ID) : undefined))
         .use(FenceMiddleware)
         .route("/", InstanceRoutes(runtime.upgradeWebSocket)),
       runtime,
@@ -63,7 +63,7 @@ function create(opts: { cors?: string[] }) {
     .use(InstanceMiddleware())
     .route("/experimental/workspace", WorkspaceRoutes())
     .use(WorkspaceRouterMiddleware(runtime.upgradeWebSocket))
-  if (Flag.KILO_EXPERIMENTAL_HTTPAPI) {
+  if (Flag.HUIMA_EXPERIMENTAL_HTTPAPI) {
     const handler = ExperimentalHttpApiServer.webHandler().handler
     const context = Context.empty() as Context.Context<unknown>
     workspaceApp.get(WorkspacePaths.adaptors, (c) => handler(c.req.raw, context))
@@ -91,9 +91,9 @@ export async function openapi() {
   const result = await generateSpecs(app, {
     documentation: {
       info: {
-        title: KiloServer.DOC_TITLE, // kilocode_change
+        title: HuimaServer.DOC_TITLE, // huimacode_change
         version: "1.0.0",
-        description: KiloServer.DOC_DESCRIPTION, // kilocode_change
+        description: HuimaServer.DOC_DESCRIPTION, // huimacode_change
       },
       openapi: "3.1.1",
     },

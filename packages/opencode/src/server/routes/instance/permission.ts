@@ -1,13 +1,13 @@
-import { Effect } from "effect" // kilocode_change
+import { Effect } from "effect" // huimacode_change
 import { Hono } from "hono"
 import { describeRoute, validator, resolver } from "hono-openapi"
 import z from "zod"
 import { Permission } from "@/permission"
 import { PermissionID } from "@/permission/schema"
-import { NotFoundError } from "@/storage" // kilocode_change
+import { NotFoundError } from "@/storage" // huimacode_change
 import { errors } from "../../error"
 import { lazy } from "@/util/lazy"
-import { jsonRequest, runRequest } from "./trace" // kilocode_change
+import { jsonRequest, runRequest } from "./trace" // huimacode_change
 
 export const PermissionRoutes = lazy(() =>
   new Hono()
@@ -36,7 +36,7 @@ export const PermissionRoutes = lazy(() =>
         }),
       ),
       validator("json", z.object({ reply: Permission.Reply.zod, message: z.string().optional() })),
-      // kilocode_change start
+      // huimacode_change start
       async (c) => {
         const params = c.req.valid("param")
         const json = c.req.valid("json")
@@ -55,9 +55,9 @@ export const PermissionRoutes = lazy(() =>
         if (!ok) throw new NotFoundError({ message: `Permission request not found: ${params.requestID}` })
         return c.json(true)
       },
-      // kilocode_change end
+      // huimacode_change end
     )
-    // kilocode_change start
+    // huimacode_change start
     .post(
       "/:requestID/always-rules",
       describeRoute({
@@ -108,7 +108,7 @@ export const PermissionRoutes = lazy(() =>
         return c.json(true)
       },
     )
-    // kilocode_change end
+    // huimacode_change end
     .get(
       "/",
       describeRoute({

@@ -1,6 +1,6 @@
-# kilocode_change start
-ARG REGISTRY=ghcr.io/kilo-org
-# kilocode_change end
+# huimacode_change start
+ARG REGISTRY=ghcr.io/huima-org
+# huimacode_change end
 FROM ${REGISTRY}/build/bun-node:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive

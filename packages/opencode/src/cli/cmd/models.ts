@@ -67,15 +67,15 @@ export const ModelsCommand = cmd({
               return
             }
 
-            // kilocode_change start
+            // huimacode_change start
             const ids = Object.keys(providers).sort((a, b) => {
-              const aIsKilo = a === "kilo" || a.startsWith("opencode")
-              const bIsKilo = b === "kilo" || b.startsWith("opencode")
-              if (aIsKilo && !bIsKilo) return -1
-              if (!aIsKilo && bIsKilo) return 1
+              const aIsHuima = a === "huima" || a.startsWith("opencode")
+              const bIsHuima = b === "huima" || b.startsWith("opencode")
+              if (aIsHuima && !bIsHuima) return -1
+              if (!aIsHuima && bIsHuima) return 1
               return a.localeCompare(b)
             })
-            // kilocode_change end
+            // huimacode_change end
 
             yield* Effect.sync(() => {
               for (const providerID of ids) {

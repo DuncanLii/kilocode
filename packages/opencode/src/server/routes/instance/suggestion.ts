@@ -1,2 +1,2 @@
-// kilocode_change - new file
-export { SuggestionRoutes } from "@/kilocode/suggestion/routes"
+// huimacode_change - new file
+export { SuggestionRoutes } from "@/huimacode/suggestion/routes"

@@ -2,7 +2,7 @@ import { useRenderer } from "@opentui/solid"
 import { createSimpleContext } from "./helper"
 import { FormatError, FormatUnknownError } from "@/cli/error"
 import { win32FlushInputBuffer } from "../win32"
-import { resetTerminalState } from "@/kilocode/cli/cmd/tui/util/terminal" // kilocode_change
+import { resetTerminalState } from "@/huimacode/cli/cmd/tui/util/terminal" // huimacode_change
 type Exit = ((reason?: unknown) => Promise<void>) & {
   message: {
     set: (value?: string) => () => void
@@ -39,7 +39,7 @@ export const { use: useExit, provider: ExitProvider } = createSimpleContext({
           renderer.setTerminalTitle("")
           renderer.destroy()
           win32FlushInputBuffer()
-          resetTerminalState() // kilocode_change
+          resetTerminalState() // huimacode_change
           if (reason) {
             const formatted = FormatError(reason) ?? FormatUnknownError(reason)
             if (formatted) {

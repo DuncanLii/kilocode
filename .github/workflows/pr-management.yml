@@ -5,20 +5,20 @@ on:
     types: [opened]
 
 jobs:
-  # kilocode_change start
+  # huimacode_change start
   check-author:
-    if: github.repository == 'Kilo-Org/kilocode' && false # kilocode_change - disabled: not needed in kilocode repo
+    if: github.repository == 'Huima-Org/huimacode' && false # huimacode_change - disabled: not needed in huimacode repo
     uses: ./.github/workflows/check-org-member.yml
     with:
       username: ${{ github.event.pull_request.user.login }}
     secrets:
-      kilo-maintainer-app-id: ${{ secrets.KILO_MAINTAINER_APP_ID }}
-      kilo-maintainer-app-secret: ${{ secrets.KILO_MAINTAINER_APP_SECRET }}
+      huima-maintainer-app-id: ${{ secrets.HUIMA_MAINTAINER_APP_ID }}
+      huima-maintainer-app-secret: ${{ secrets.HUIMA_MAINTAINER_APP_SECRET }}
 
   check-duplicates:
     needs: check-author
-    if: github.repository == 'Kilo-Org/kilocode' && false # kilocode_change - disabled: not needed in kilocode repo
-    # kilocode_change end
+    if: github.repository == 'Huima-Org/huimacode' && false # huimacode_change - disabled: not needed in huimacode repo
+    # huimacode_change end
     runs-on: blacksmith-4vcpu-ubuntu-2404
     permissions:
       contents: read
@@ -48,10 +48,10 @@ jobs:
         if: steps.team-check.outputs.is_team != 'true'
         run: bun install
 
-      # kilocode_change start
-      - name: Setup Kilo
-        uses: ./.github/actions/setup-kilo
-      # kilocode_change end
+      # huimacode_change start
+      - name: Setup Huima
+        uses: ./.github/actions/setup-huima
+      # huimacode_change end
 
       - name: Build prompt
         if: steps.team-check.outputs.is_team != 'true'
@@ -73,10 +73,10 @@ jobs:
       - name: Check for duplicate PRs
         if: steps.team-check.outputs.is_team != 'true'
         env:
-          # kilocode_change start
-          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_ORG_ID: ${{ secrets.KILO_ORG_ID }}
-          # kilocode_change end
+          # huimacode_change start
+          HUIMA_API_KEY: ${{ secrets.HUIMA_API_KEY }}
+          HUIMA_ORG_ID: ${{ secrets.HUIMA_ORG_ID }}
+          # huimacode_change end
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -89,8 +89,8 @@ jobs:
           fi
 
   add-contributor-label:
-    if: github.repository == 'Kilo-Org/kilocode' && false # kilocode_change - disabled: not needed in kilocode repo
-    runs-on: blacksmith-2vcpu-ubuntu-2404 # kilocode_change
+    if: github.repository == 'Huima-Org/huimacode' && false # huimacode_change - disabled: not needed in huimacode repo
+    runs-on: blacksmith-2vcpu-ubuntu-2404 # huimacode_change
     permissions:
       pull-requests: write
       issues: write

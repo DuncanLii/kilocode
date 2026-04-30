@@ -7,7 +7,7 @@ import { withStatics } from "@/util/schema"
 import * as Session from "./session"
 import { MessageV2 } from "./message-v2"
 import { SessionID, MessageID } from "./schema"
-import { makeRuntime } from "@/effect/run-service" // kilocode_change
+import { makeRuntime } from "@/effect/run-service" // huimacode_change
 
 function unquoteGitPath(input: string) {
   if (!input.startsWith('"')) return input
@@ -137,7 +137,7 @@ export const layer = Layer.effect(
       const next = diffs.map((item) => {
         const file = unquoteGitPath(item.file)
 
-        // kilocode_change start — scrub oversized diffs from stored session_diff
+        // huimacode_change start — scrub oversized diffs from stored session_diff
         const oversized = Buffer.byteLength(item.patch) > Snapshot.MAX_DIFF_SIZE
         if (file === item.file && !oversized) return item
         return {
@@ -145,7 +145,7 @@ export const layer = Layer.effect(
           file,
           patch: oversized ? "" : item.patch,
         }
-        // kilocode_change end
+        // huimacode_change end
       })
       const changed = next.some((item, i) => item.file !== diffs[i]?.file)
       if (changed) yield* storage.write(["session_diff", input.sessionID], next).pipe(Effect.ignore)
@@ -171,9 +171,9 @@ export const DiffInput = Schema.Struct({
 }).pipe(withStatics((s) => ({ zod: zod(s) })))
 export type DiffInput = Schema.Schema.Type<typeof DiffInput>
 
-// kilocode_change start - legacy promise helpers for Kilo callsites
+// huimacode_change start - legacy promise helpers for Huima callsites
 const { runPromise } = makeRuntime(Service, defaultLayer)
 export const diff = (input: { sessionID: SessionID; messageID?: MessageID }) => runPromise((svc) => svc.diff(input))
-// kilocode_change end
+// huimacode_change end
 
 export * as SessionSummary from "./summary"

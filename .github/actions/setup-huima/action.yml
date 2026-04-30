@@ -1,0 +1,13 @@
+# huimacode_change - new file
+name: "Setup Huima"
+description: "Install Huima CLI globally"
+runs:
+  using: "composite"
+  steps:
+    - name: Install Huima CLI
+      run: curl -fsSL https://huima.ai/cli/install | bash
+      shell: bash
+
+    - name: Add Huima to PATH
+      run: echo "$HOME/.huima/bin" >> $GITHUB_PATH
+      shell: bash

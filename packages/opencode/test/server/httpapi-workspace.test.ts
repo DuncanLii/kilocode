@@ -15,7 +15,7 @@ function request(path: string, directory: string) {
   return ExperimentalHttpApiServer.webHandler().handler(
     new Request(`http://localhost${path}`, {
       headers: {
-        "x-kilo-directory": directory,
+        "x-huima-directory": directory,
       },
     }),
     context,

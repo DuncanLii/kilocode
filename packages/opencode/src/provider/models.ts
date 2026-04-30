@@ -8,19 +8,19 @@ import { lazy } from "@/util/lazy"
 import { Filesystem } from "../util"
 import { Flock } from "@opencode-ai/shared/util/flock"
 import { Hash } from "@opencode-ai/shared/util/hash"
-// kilocode_change start
+// huimacode_change start
 import { Config } from "../config"
 import { ModelCache } from "./model-cache"
 import { Auth } from "../auth"
-import { AI_SDK_PROVIDERS, KILO_OPENROUTER_BASE, PROMPTS } from "@kilocode/kilo-gateway"
-// kilocode_change end
+import { AI_SDK_PROVIDERS, HUIMA_OPENROUTER_BASE, PROMPTS } from "@huimacode/huima-gateway"
+// huimacode_change end
 
 // Try to import bundled snapshot (generated at build time)
 // Falls back to undefined in dev mode when snapshot doesn't exist
 /* @ts-ignore */
 
-// kilocode_change start
-const normalizeKiloBaseURL = (baseURL: string | undefined, orgId: string | undefined): string | undefined => {
+// huimacode_change start
+const normalizeHuimaBaseURL = (baseURL: string | undefined, orgId: string | undefined): string | undefined => {
   if (!baseURL) return undefined
   const trimmed = baseURL.replace(/\/+$/, "")
   if (orgId) {
@@ -32,7 +32,7 @@ const normalizeKiloBaseURL = (baseURL: string | undefined, orgId: string | undef
   if (trimmed.endsWith("/api")) return `${trimmed}/openrouter`
   return `${trimmed}/api/openrouter`
 }
-// kilocode_change end
+// huimacode_change end
 
 const log = Log.create({ service: "models.dev" })
 const source = url()
@@ -86,12 +86,12 @@ export const Model = Schema.Struct({
       output: Schema.Array(Schema.Literals(["text", "audio", "image", "video", "pdf"])),
     }),
   ),
-  // kilocode_change start
+  // huimacode_change start
   recommendedIndex: Schema.optional(Schema.Number),
   prompt: Schema.optional(Schema.Literals(PROMPTS)),
   isFree: Schema.optional(Schema.Boolean),
   ai_sdk_provider: Schema.optional(Schema.Literals(AI_SDK_PROVIDERS)),
-  // kilocode_change end
+  // huimacode_change end
   experimental: Schema.optional(
     Schema.Struct({
       modes: Schema.optional(
@@ -129,7 +129,7 @@ export const Provider = Schema.Struct({
 export type Provider = Schema.Schema.Type<typeof Provider>
 
 function url() {
-  return Flag.KILO_MODELS_URL || "https://models.dev"
+  return Flag.HUIMA_MODELS_URL || "https://models.dev"
 }
 
 function fresh() {
@@ -149,16 +149,16 @@ const fetchApi = async () => {
 }
 
 export const Data = lazy(async () => {
-  const result = await Filesystem.readJson(Flag.KILO_MODELS_PATH ?? filepath).catch(() => {})
+  const result = await Filesystem.readJson(Flag.HUIMA_MODELS_PATH ?? filepath).catch(() => {})
   if (result) return result
   // @ts-ignore
   const snapshot = await import("./models-snapshot.js")
     .then((m) => m.snapshot as Record<string, unknown>)
     .catch(() => undefined)
   if (snapshot) return snapshot
-  if (Flag.KILO_DISABLE_MODELS_FETCH) return {}
+  if (Flag.HUIMA_DISABLE_MODELS_FETCH) return {}
   return Flock.withLock(`models-dev:${filepath}`, async () => {
-    const result = await Filesystem.readJson(Flag.KILO_MODELS_PATH ?? filepath).catch(() => {})
+    const result = await Filesystem.readJson(Flag.HUIMA_MODELS_PATH ?? filepath).catch(() => {})
     if (result) return result
     const result2 = await fetchApi()
     if (result2.ok) {
@@ -172,36 +172,36 @@ export const Data = lazy(async () => {
 
 export async function get() {
   const result = await Data()
-  // kilocode_change start
+  // huimacode_change start
   const providers = result as Record<string, Provider>
 
-  if (providers["kilo"]) {
-    delete providers["kilo"]
+  if (providers["huima"]) {
+    delete providers["huima"]
   }
 
-  // Inject kilo provider with dynamic model fetching
-  // Skip injection entirely when enabled_providers is set and doesn't include "kilo",
-  // or when "kilo" is in disabled_providers. This prevents unnecessary network calls
-  // to the Kilo API for teams using only their own providers (e.g. LiteLLM).
+  // Inject huima provider with dynamic model fetching
+  // Skip injection entirely when enabled_providers is set and doesn't include "huima",
+  // or when "huima" is in disabled_providers. This prevents unnecessary network calls
+  // to the Huima API for teams using only their own providers (e.g. LiteLLM).
   const config = await Config.get()
   const disabled = new Set(config.disabled_providers ?? [])
   const enabled = config.enabled_providers ? new Set(config.enabled_providers) : null
-  const kiloAllowed = (!enabled || enabled.has("kilo")) && !disabled.has("kilo")
+  const huimaAllowed = (!enabled || enabled.has("huima")) && !disabled.has("huima")
 
-  if (kiloAllowed && !providers["kilo"]) {
-    const kiloOptions = config.provider?.kilo?.options
+  if (huimaAllowed && !providers["huima"]) {
+    const huimaOptions = config.provider?.huima?.options
     // resolve org ID from auth (OAuth accountId) not just config
-    const kiloAuth = await Auth.get("kilo")
-    const kiloOrgId =
-      kiloOptions?.kilocodeOrganizationId ?? (kiloAuth?.type === "oauth" ? kiloAuth.accountId : undefined)
-    const normalizedBaseURL = normalizeKiloBaseURL(kiloOptions?.baseURL, kiloOrgId)
-    const kiloFetchOptions = {
+    const huimaAuth = await Auth.get("huima")
+    const huimaOrgId =
+      huimaOptions?.huimacodeOrganizationId ?? (huimaAuth?.type === "oauth" ? huimaAuth.accountId : undefined)
+    const normalizedBaseURL = normalizeHuimaBaseURL(huimaOptions?.baseURL, huimaOrgId)
+    const huimaFetchOptions = {
       ...(normalizedBaseURL ? { baseURL: normalizedBaseURL } : {}),
-      ...(kiloOrgId ? { kilocodeOrganizationId: kiloOrgId } : {}),
+      ...(huimaOrgId ? { huimacodeOrganizationId: huimaOrgId } : {}),
     }
-    const defaultBaseURL = kiloOrgId
-      ? `https://api.kilo.ai/api/organizations/${kiloOrgId}`
-      : "https://api.kilo.ai/api/openrouter"
+    const defaultBaseURL = huimaOrgId
+      ? `https://api.huima.ai/api/organizations/${huimaOrgId}`
+      : "https://api.huima.ai/api/openrouter"
     const providerBaseURL = normalizedBaseURL ?? defaultBaseURL
     const ensureTrailingSlash = (value: string): string => (value.endsWith("/") ? value : `${value}/`)
     const apertisConfig = config.provider?.apertis?.options
@@ -210,23 +210,23 @@ export async function get() {
       ...(apertisConfig?.baseURL ? { baseURL: apertisConfig.baseURL } : {}),
     }
 
-    const [kiloModels, apertisModels] = await Promise.all([
-      ModelCache.fetch("kilo", kiloFetchOptions).catch(() => ({})),
+    const [huimaModels, apertisModels] = await Promise.all([
+      ModelCache.fetch("huima", huimaFetchOptions).catch(() => ({})),
       !providers["apertis"]
         ? ModelCache.fetch("apertis", apertisFetchOptions).catch(() => ({}))
         : Promise.resolve(null),
     ])
 
-    providers["kilo"] = {
-      id: "kilo",
-      name: "Kilo Gateway",
-      env: ["KILO_API_KEY"],
-      api: ensureTrailingSlash(KILO_OPENROUTER_BASE),
-      npm: "@kilocode/kilo-gateway",
-      models: kiloModels,
+    providers["huima"] = {
+      id: "huima",
+      name: "Huima Gateway",
+      env: ["HUIMA_API_KEY"],
+      api: ensureTrailingSlash(HUIMA_OPENROUTER_BASE),
+      npm: "@huimacode/huima-gateway",
+      models: huimaModels,
     }
-    if (Object.keys(kiloModels).length === 0) {
-      ModelCache.refresh("kilo", kiloFetchOptions).catch(() => {})
+    if (Object.keys(huimaModels).length === 0) {
+      ModelCache.refresh("huima", huimaFetchOptions).catch(() => {})
     }
 
     if (!providers["apertis"] && apertisModels !== null) {
@@ -263,7 +263,7 @@ export async function get() {
   }
 
   return providers
-  // kilocode_change end
+  // huimacode_change end
 }
 
 export async function refresh(force = false) {
@@ -281,7 +281,7 @@ export async function refresh(force = false) {
   })
 }
 
-if (!Flag.KILO_DISABLE_MODELS_FETCH && !process.argv.includes("--get-yargs-completions")) {
+if (!Flag.HUIMA_DISABLE_MODELS_FETCH && !process.argv.includes("--get-yargs-completions")) {
   void refresh()
   setInterval(
     async () => {

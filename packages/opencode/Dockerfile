@@ -7,12 +7,12 @@ ENV BUN_RUNTIME_TRANSPILER_CACHE_PATH=${BUN_RUNTIME_TRANSPILER_CACHE_PATH}
 RUN apk add libgcc libstdc++ ripgrep
 
 FROM base AS build-amd64
-COPY dist/@kilocode/cli-linux-x64-baseline-musl/bin/kilo /usr/local/bin/kilo
+COPY dist/@huimacode/cli-linux-x64-baseline-musl/bin/huima /usr/local/bin/huima
 
 FROM base AS build-arm64
-COPY dist/@kilocode/cli-linux-arm64-musl/bin/kilo /usr/local/bin/kilo
+COPY dist/@huimacode/cli-linux-arm64-musl/bin/huima /usr/local/bin/huima
 
 ARG TARGETARCH
 FROM build-${TARGETARCH}
-RUN kilo --version
-ENTRYPOINT ["kilo"]
+RUN huima --version
+ENTRYPOINT ["huima"]
