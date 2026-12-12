@@ -1,41 +1,47 @@
 package ai.kilocode.client.session.ui
 
+import ai.kilocode.client.actions.KiloActionPlaces
 import ai.kilocode.client.plugin.KiloBundle
-import ai.kilocode.client.session.update.SessionController
-import ai.kilocode.client.session.update.SessionControllerEvent
-import ai.kilocode.client.session.update.SessionControllerListener
+import ai.kilocode.client.session.controller.SessionController
+import ai.kilocode.client.session.controller.SessionControllerEvent
+import ai.kilocode.client.session.controller.SessionControllerListener
+import ai.kilocode.client.session.ui.style.SessionEditorStyle
+import ai.kilocode.client.session.ui.style.SessionEditorStyleTarget
+import ai.kilocode.client.session.ui.style.SessionUiStyle
+import ai.kilocode.client.ui.UiStyle
+import com.intellij.ide.DataManager
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.actionSystem.ActionGroup
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.util.Disposer
-import com.intellij.ui.JBColor
 import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
+import com.intellij.util.concurrency.annotations.RequiresEdt
 import com.intellij.util.ui.JBUI
-import com.intellij.util.ui.UIUtil
+import com.intellij.util.ui.components.BorderLayoutPanel
 import java.awt.BorderLayout
 import java.awt.Cursor
 import java.awt.Dimension
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
-import javax.swing.JPanel
 import javax.swing.ScrollPaneConstants
-import javax.swing.UIManager
 
-class ConnectionPanel(
+internal class ConnectionPanel @RequiresEdt constructor(
     parent: Disposable,
     private val controller: SessionController,
-) : JPanel(BorderLayout()), SessionControllerListener, Disposable {
+    private val banner: SessionBanner,
+) : BorderLayoutPanel(), SessionControllerListener, Disposable, SessionEditorStyleTarget {
 
     companion object {
-        private const val DETAILS_LINES = 10
-        private val ERROR = JBColor.namedColor("Label.errorForeground", UIUtil.getErrorForeground())
-        private val WARNING = JBColor.lazy {
-            UIManager.getColor("Component.warningFocusColor")
-                ?: UIManager.getColor("Label.warningForeground")
-                ?: UIUtil.getContextHelpForeground()
-        }
+        internal const val CLI_GROUP_ID = "Kilo.CliGroup"
+        private const val CHROME = 2
     }
 
     private val click = object : MouseAdapter() {
@@ -44,13 +50,19 @@ class ConnectionPanel(
         }
     }
 
-    private val header = JPanel(BorderLayout()).apply {
-        border = JBUI.Borders.empty(4, 8, 0, 8)
+    private val header = BorderLayoutPanel().apply {
         isOpaque = false
+        border = JBUI.Borders.empty(
+            JBUI.scale(SessionUiStyle.View.Layout.VERTICAL_PADDING),
+            SessionUiStyle.View.Header.left(),
+            JBUI.scale(SessionUiStyle.View.Layout.VERTICAL_PADDING),
+            SessionUiStyle.View.Header.right(),
+        )
     }
 
-    private val left = JPanel(BorderLayout(JBUI.scale(4), 0)).apply {
+    private val left = BorderLayoutPanel().apply {
         isOpaque = false
+        layout = BorderLayout(UiStyle.Gap.sm(), 0)
         addMouseListener(click)
     }
 
@@ -60,12 +72,12 @@ class ConnectionPanel(
     }
 
     private val label = JBLabel().apply {
-        foreground = UIUtil.getContextHelpForeground()
+        foreground = SessionUiStyle.Text.Secondary.foreground()
         addMouseListener(click)
     }
 
     private val retry = ActionLink(KiloBundle.message("session.connection.retry")) {
-        controller.retryConnection()
+        showRecoveryPopup()
     }.apply {
         isVisible = false
         horizontalAlignment = JBLabel.RIGHT
@@ -75,14 +87,16 @@ class ConnectionPanel(
 
     private val details = JBTextArea().apply {
         isEditable = false
+        // Details should read as inline expandable text, not a nested text box.
         isOpaque = false
         lineWrap = true
         wrapStyleWord = true
-        foreground = UIUtil.getLabelForeground()
+        foreground = SessionUiStyle.Colors.foreground()
     }
 
     private val scroll = JBScrollPane(details).apply {
-        border = JBUI.Borders.empty(0, 8, 4, 0)
+        border = detailsBorder()
+        // Match the banner background while retaining platform scroll behavior.
         isOpaque = false
         viewport.isOpaque = false
         horizontalScrollBarPolicy = ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER
@@ -95,23 +109,24 @@ class ConnectionPanel(
 
     init {
         Disposer.register(parent, this)
-        isOpaque = true
-        background = UIUtil.getPanelBackground()
-        border = JBUI.Borders.customLine(UIUtil.getBoundsColor(), 1, 0, 0, 0)
+        isOpaque = false
+        applyStyle(SessionEditorStyle.current())
         left.add(toggle, BorderLayout.WEST)
         left.add(label, BorderLayout.CENTER)
         header.add(left, BorderLayout.CENTER)
         header.add(retry, BorderLayout.EAST)
         add(header, BorderLayout.NORTH)
         controller.addListener(this, this)
-        hidePanel()
     }
 
+    @RequiresEdt
     override fun onEvent(event: SessionControllerEvent) {
         when (event) {
-            is SessionControllerEvent.ConnectionChanged.Hide -> hidePanel()
+            is SessionControllerEvent.ConnectionChanged.Hide -> banner.pull(this)
 
             is SessionControllerEvent.ConnectionChanged.ShowConnecting -> showConnecting()
+
+            is SessionControllerEvent.ConnectionChanged.ShowDownloading -> showDownloading(event.percent, event.version, event.platform)
 
             is SessionControllerEvent.ConnectionChanged.ShowError -> {
                 showError(event.summary, event.detail)
@@ -128,7 +143,7 @@ class ConnectionPanel(
     }
 
     private fun showConnecting() {
-        label.foreground = UIUtil.getContextHelpForeground()
+        label.foreground = SessionUiStyle.Text.Secondary.foreground()
         label.text = KiloBundle.message("session.connection.connecting")
         detail = null
         expanded = false
@@ -138,8 +153,24 @@ class ConnectionPanel(
         showPanel()
     }
 
+    private fun showDownloading(percent: Int, version: String?, platform: String?) {
+        label.foreground = SessionUiStyle.Text.Secondary.foreground()
+        val pct = percent.coerceIn(0, 100)
+        label.text = if (version != null && platform != null) {
+            KiloBundle.message("session.connection.downloading.version", version, platform, pct)
+        } else {
+            KiloBundle.message("session.connection.downloading", pct)
+        }
+        detail = null
+        expanded = false
+        toggle.isVisible = false
+        retry.isVisible = false
+        renderDetails()
+        showPanel()
+    }
+
     private fun showError(text: String, detail: String?) {
-        label.foreground = ERROR
+        label.foreground = UiStyle.Colors.errorLabelForeground()
         label.text = text
         retry.isVisible = true
         this.detail = detail?.takeIf { it.isNotBlank() }
@@ -149,7 +180,7 @@ class ConnectionPanel(
     }
 
     private fun showWarning(text: String, detail: String?) {
-        label.foreground = WARNING
+        label.foreground = UiStyle.Colors.warningLabelForeground()
         label.text = text
         retry.isVisible = true
         this.detail = detail?.takeIf { it.isNotBlank() }
@@ -179,21 +210,9 @@ class ConnectionPanel(
         refresh()
     }
 
+    @RequiresEdt
     private fun showPanel() {
-        if (!isVisible) {
-            isVisible = true
-            refresh()
-            return
-        }
-        refresh()
-    }
-
-    private fun hidePanel() {
-        if (isVisible) {
-            isVisible = false
-            refresh()
-            return
-        }
+        banner.push(this)
         refresh()
     }
 
@@ -204,22 +223,68 @@ class ConnectionPanel(
         repaint()
     }
 
+    private fun showRecoveryPopup() {
+        JBPopupFactory.getInstance()
+            .createActionGroupPopup(
+                null,
+                recoveryGroup(),
+                DataManager.getInstance().getDataContext(retry),
+                JBPopupFactory.ActionSelectionAid.SPEEDSEARCH,
+                true,
+                KiloActionPlaces.connectionRetryPopup(),
+            )
+            .showUnderneathOf(retry)
+    }
+
+    private fun recoveryGroup(): ActionGroup {
+        val group = DefaultActionGroup()
+        group.add(object : DumbAwareAction(KiloBundle.message("session.connection.retry")) {
+            override fun actionPerformed(e: AnActionEvent) {
+                controller.retryConnection()
+            }
+        })
+        group.addSeparator()
+        ActionManager.getInstance().getAction("Kilo.Restart")?.let { group.add(it) }
+        ActionManager.getInstance().getAction("Kilo.Reinstall")?.let { group.add(it) }
+        return group
+    }
+
     override fun dispose() {
         // no-op
     }
 
+    @RequiresEdt
+    override fun applyStyle(style: SessionEditorStyle) {
+        scroll.border = detailsBorder()
+        revalidate()
+        repaint()
+    }
+
+    private fun detailsBorder() = JBUI.Borders.compound(
+        JBUI.Borders.customLineTop(SessionUiStyle.View.Prompt.separator()),
+        JBUI.Borders.empty(UiStyle.Gap.sm(), UiStyle.Gap.lg(), UiStyle.Gap.sm(), 0),
+    )!!
+
     override fun getPreferredSize(): Dimension {
         val size = super.getPreferredSize()
         if (!scroll.isVisible) return size
+        // header/scroll heights are already scaled px; assign with plain Dimension so IDE
+        // zoom does not scale them a second time via the user scale factor.
         return Dimension(size.width, header.preferredSize.height + scrollHeight())
     }
 
     private fun scrollHeight(): Int {
-        val rows = details.text.lineSequence().count().coerceIn(1, DETAILS_LINES)
-        return details.getFontMetrics(details.font).height * rows + scrollChrome()
+        val inner = (width - scroll.insets.left - scroll.insets.right).coerceAtLeast(1)
+        // Measure the word-wrapped height at the available width so a single long line that wraps
+        // onto several visual rows still contributes its full height instead of being clipped.
+        details.setSize(inner, Short.MAX_VALUE.toInt())
+        val wrapped = details.preferredSize.height
+        val rows = details.text.lineSequence().count().coerceAtLeast(1)
+        val minimum = details.getFontMetrics(details.font).height * rows
+        return maxOf(wrapped, minimum) + scrollChrome()
     }
 
-    private fun scrollChrome() = scroll.insets.top + scroll.insets.bottom + JBUI.scale(2)
+    private fun scrollChrome() = scroll.insets.top + scroll.insets.bottom + JBUI.scale(CHROME)
 
     internal fun summaryText() = label.text
 
@@ -254,10 +319,5 @@ class ConnectionPanel(
 
     internal fun retryFocusable() = retry.isFocusable
 
-    internal fun clickRetry() = retry.doClick()
-
     internal fun hasSeparator() = border != null
-
-    internal fun maxExpandedHeight() =
-        header.preferredSize.height + details.getFontMetrics(details.font).height * DETAILS_LINES + scrollChrome()
 }

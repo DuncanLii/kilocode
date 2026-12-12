@@ -3,39 +3,26 @@ import { Diff } from "@kilocode/kilo-ui/diff"
 import { DiffChanges } from "@kilocode/kilo-ui/diff-changes"
 import { IconButton } from "@kilocode/kilo-ui/icon-button"
 import { Tooltip } from "@kilocode/kilo-ui/tooltip"
-import { parsePatch } from "diff"
+import { normalize } from "@kilocode/kilo-ui/session-diff"
 import type { PermissionFileDiff } from "../../types/messages"
 import { useVSCode } from "../../context/vscode"
+import { useSession } from "../../context/session"
+import { useWorktreeMode } from "../../context/worktree-mode"
+import { useDiffStyle } from "../../context/diff-style"
+import { dispatchAgentManagerEditPreview } from "../../utils/agent-manager-events"
+import { useLanguage } from "../../context/language"
+import { displayText } from "./permission-dock-utils"
 
 interface PermissionDiffProps {
   filediff: PermissionFileDiff
 }
 
-function patchText(patch: string) {
-  const parsed = parsePatch(patch)[0]
-  if (!parsed) return { before: "", after: "" }
-
-  const before: string[] = []
-  const after: string[] = []
-  for (const hunk of parsed.hunks) {
-    for (const line of hunk.lines) {
-      if (line.startsWith("-")) {
-        before.push(line.slice(1))
-        continue
-      }
-      if (line.startsWith("+")) {
-        after.push(line.slice(1))
-        continue
-      }
-      before.push(line.slice(1))
-      after.push(line.slice(1))
-    }
-  }
-  return { before: before.join("\n"), after: after.join("\n") }
-}
-
 export const PermissionDiff: Component<PermissionDiffProps> = (props) => {
   const vscode = useVSCode()
+  const session = useSession()
+  const worktree = useWorktreeMode()
+  const diffStyle = useDiffStyle()
+  const { t } = useLanguage()
   const filename = createMemo(() => {
     const parts = props.filediff.file.split("/")
     return parts[parts.length - 1] ?? props.filediff.file
@@ -47,24 +34,25 @@ export const PermissionDiff: Component<PermissionDiffProps> = (props) => {
     return parts.slice(0, -1).join("/")
   })
 
-  const resolved = createMemo(() => {
+  const view = createMemo(() => {
     const fd = props.filediff
-    if (fd.before !== undefined || fd.after !== undefined) return { before: fd.before ?? "", after: fd.after ?? "" }
-    if (fd.patch) return patchText(fd.patch)
-    return { before: "", after: "" }
-  })
-
-  const empty = createMemo(() => {
-    const diff = resolved()
-    return diff.before === "" && diff.after === ""
+    if (!fd.patch) return
+    return normalize(fd)
   })
 
   const openInTab = () => {
-    const { before, after } = resolved()
+    if (worktree) {
+      dispatchAgentManagerEditPreview({
+        diff: props.filediff,
+        sessionID: session.currentSessionID(),
+        initialDiffStyle: diffStyle?.style() ?? "unified",
+      })
+      return
+    }
     vscode.postMessage({
       type: "openDiffVirtual",
-      diff: { ...props.filediff, before, after },
-      initialDiffStyle: "unified",
+      diff: props.filediff,
+      initialDiffStyle: diffStyle?.style() ?? "unified",
     })
   }
 
@@ -90,27 +78,32 @@ export const PermissionDiff: Component<PermissionDiffProps> = (props) => {
             </svg>
           </div>
           <div data-slot="permission-diff-filename">
-            {directory() && <span data-slot="permission-diff-directory">{`\u2066${directory()}/\u2069`}</span>}
-            <span data-slot="permission-diff-name">{filename()}</span>
+            <Show when={directory()}>
+              {(dir) => <span data-slot="permission-diff-directory">{`\u2066${displayText(dir())}/\u2069`}</span>}
+            </Show>
+            <span data-slot="permission-diff-name">{displayText(filename())}</span>
           </div>
         </div>
         <div data-slot="permission-diff-actions">
           <DiffChanges changes={props.filediff} />
-          <Tooltip value="View in new tab">
-            <IconButton size="small" icon="expand" onClick={openInTab} aria-label="View diff in new tab" />
+          <Tooltip value={worktree ? t("agentManager.editPreview.openInPanel") : "View in new tab"}>
+            <IconButton
+              size="small"
+              icon="expand"
+              onClick={openInTab}
+              aria-label={worktree ? t("agentManager.editPreview.openInPanel") : "View diff in new tab"}
+            />
           </Tooltip>
         </div>
       </div>
       <div data-slot="permission-diff-content">
         <Show
-          when={!empty()}
+          when={view()}
           fallback={<div data-slot="permission-diff-empty">Diff preview unavailable for this file.</div>}
         >
-          <Diff
-            before={{ name: props.filediff.file, contents: resolved().before }}
-            after={{ name: props.filediff.file, contents: resolved().after }}
-            diffStyle="unified"
-          />
+          {(v) => (
+            <Diff fileDiff={v().fileDiff} diffStyle="unified" hunkSeparators="simple" disableLineNumbers={false} />
+          )}
         </Show>
       </div>
     </div>

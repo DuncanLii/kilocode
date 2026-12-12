@@ -1,4 +1,10 @@
+import type { KilocodeSessionModelUsageResponse } from "@kilocode/sdk/v2"
 import type { Part, TokenUsage } from "./parts"
+
+export type SessionModelUsage = KilocodeSessionModelUsageResponse
+export type SessionDollarTarget = { source: "local" | "cloud"; sessionID: string }
+
+export type SessionCloseReason = "completed" | "error" | "interrupted" | "superseded"
 
 // Message structure (simplified for webview)
 export interface Message {
@@ -10,15 +16,18 @@ export interface Message {
   createdAt: string
   time?: { created: number; completed?: number }
   agent?: string
-  model?: { providerID: string; modelID: string }
+  model?: { providerID: string; modelID: string; variant?: string }
   providerID?: string
   modelID?: string
+  variant?: string
   mode?: string
   parentID?: string
   path?: { cwd: string; root: string }
   error?: { name: string; data?: Record<string, unknown> }
+  sessionErrorID?: string
   summary?: { title?: string; body?: string; diffs?: unknown[] } | boolean
   cost?: number
+  costRoute?: string
   tokens?: TokenUsage
   finish?: string
 }
@@ -40,11 +49,22 @@ export interface SessionInfo {
   title?: string
   createdAt: string
   updatedAt: string
+  /** Agent the server last ran this session with. */
+  agent?: string
+  /** Model and effort the server last ran this session with; no variant means Default. */
+  model?: { providerID: string; modelID: string; variant?: string }
+  goal?: {
+    text: string
+    active: boolean
+    status?: "active" | "complete" | "blocked" | "paused"
+    reason?: string
+  } | null
   revert?: {
     messageID: string
     partID?: string
     snapshot?: string
     diff?: string
+    workspace?: "restored" | "snapshots-disabled" | "unavailable" | "not-a-git-repo"
   } | null
   summary?: {
     additions: number
@@ -53,6 +73,12 @@ export interface SessionInfo {
     diffs?: SessionFileDiff[]
   } | null
 }
+
+export interface ProjectSessionInfo extends SessionInfo {
+  worktreeId: string | null
+}
+
+export type SessionUpdate = Partial<SessionInfo> & Pick<SessionInfo, "id">
 
 // Cloud session info (from Kilo cloud API)
 export interface CloudSessionInfo {

@@ -1,4 +1,6 @@
 ---
+title: "Using Moonshot AI (Kimi) with Kilo Code"
+description: "Connect Moonshot's Kimi models to Kilo Code. Setup guide for getting an API key and selecting models in VS Code and the CLI."
 sidebar_label: Moonshot.ai
 ---
 
@@ -18,14 +20,6 @@ Moonshot.ai is a Chinese AI company known for their **Kimi** models featuring ul
 ## Configuration in Kilo Code
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-1. **Open Kilo Code Settings:** Click the gear icon ({% codicon name="gear" /%}) in the Kilo Code panel.
-2. **Select Provider:** Choose "Moonshot.ai" from the "API Provider" dropdown.
-3. **Enter API Key:** Paste your Moonshot.ai API key into the "Moonshot.ai API Key" field.
-4. **Select Model:** Choose your desired model from the "Model" dropdown.
-
-{% /tab %}
 {% tab label="VSCode" %}
 
 Open **Settings** (gear icon) and go to the **Providers** tab to add Moonshot.ai and enter your API key.
